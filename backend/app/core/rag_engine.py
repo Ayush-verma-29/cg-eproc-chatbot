@@ -261,14 +261,35 @@ def _check_greeting_or_assistant(question: str, detected_lang: str) -> Optional[
 
 def _check_off_topic(question: str, detected_lang: str) -> Optional[str]:
     """
-    Returns an off-topic redirection warning if the query is off-topic, an entertainment/joke request,
-    or a non-procurement query, otherwise None.
+    Returns an off-topic redirection warning if the query is clearly off-topic
+    (jokes, entertainment, coding, etc.), otherwise None.
+    
+    Conversational follow-ups, feedback, and corrections are NEVER blocked here —
+    they are handled by the LLM with conversation history context.
     """
     stripped = question.strip()
     q_lower = stripped.lower()
 
+    # 0. Conversational follow-up / feedback patterns → always allow through
+    # These need the LLM to answer in context of conversation history.
+    _CONVERSATIONAL_BYPASS = re.compile(
+        r'\b(?:why|wrong|incorrect|right|correct|different|'
+        r'tell\s+me\s+more|more\s+(?:detail|info)|'
+        r'the\s+(?:first|second|third|above|previous)|'
+        r'you\s+(?:gave|showed?|mentioned|said)|'
+        r'not\s+(?:correct|accurate|relevant|what)|'
+        r'instead|another\s+option|clarify|elaborate|'
+        r'what\s+(?:happened|went\s+wrong)|'
+        r'is\s+this\s+(?:correct|right|accurate)|'
+        r'which\s+one|that\s+(?:one|product)|'
+        r'explain\s+(?:this|that|more))\b',
+        re.IGNORECASE
+    )
+    if _CONVERSATIONAL_BYPASS.search(q_lower):
+        return None
+
     # 1. Explicit Entertainment / Off-Topic / Non-Procurement Intent Patterns
-    # (Matches jokes, riddles, recipes, sports, entertainment, coding/programming, casual insults/complaints)
+    # (Matches jokes, riddles, recipes, sports, entertainment, coding/programming)
     offtopic_patterns = re.compile(
         r'\b(?:joke|jokes|funny|chutkula|chutkule|story|kahani|poem|poetry|song|geet|'
         r'recipe|biryani|cricket|football|world\s+cup|fifa|movie|film|game|riddle|'
@@ -302,6 +323,7 @@ def _check_off_topic(question: str, detected_lang: str) -> Optional[str]:
         )
 
     return None
+
 
 class SarvamLLM:
     def __init__(self, api_key: str, api_url: str, model: str, fallback_llm=None):
@@ -751,86 +773,261 @@ class RAGEngine:
     def evaluate_gem_budget_query(self, query: str) -> Optional[str]:
         """Detects budget/quantity procurement requests and formats GeM catalog L1 matrix & DFP authority."""
         q_lower = query.lower()
-        
+
+        # ── INFORMATIONAL & CONVERSATIONAL INTENT GUARD ─────────────────────────
+        # If the query is asking ABOUT a rule/process, or is a conversational
+        # follow-up (feedback, complaint, question about previous response, asking
+        # for product details, changing topic) — skip the budget engine entirely
+        # and let the RAG pipeline / LLM handle it naturally.
+        _info_or_followup = re.compile(
+            r'\b(?:'
+            # Informational queries about rules / processes
+            r'what\s+(?:is|are|does|the|rule|went|problem)|which\s+rule|what\s+rule|'
+            r'tell\s+me|explain|describe|define|definition|'
+            r'how\s+(?:to|does|do|is|are|many|much)|'
+            r'when\s+(?:is|are|should|must|to|do|can)|'
+            r'why\s+(?:is|are|did|you|it|this|that|was|were|not|wrong|different)|'
+            r'process\s+(?:of|for|in|to)|procedure\s+(?:of|for)|steps?\s+(?:to|for|of)|'
+            r'submission\s+process|submission\s+procedure|bid\s+submission|'
+            r'emd\s+rate|rate\s+of\s+emd|earnest\s+money|bid\s+security\s+rate|'
+            r'(?:rule|rules|section|clause|chapter)\s+\d+|gfr\s+\d+|rule\s+\d+|'
+            r'according\s+to|as\s+per|under\s+rule|related\s+to|'
+            r'security\s+(?:bid|deposit)|bid\s+security|performance\s+security|'
+            r'forfeiture|refund\s+of\s+emd|exemption\s+from\s+emd|'
+            # Conversational follow-ups: feedback / complaints about prior response
+            r'you\s+(?:are\s+not|cannot|did\s+not|gave|give|shown?|mentioned?|said|told)|'
+            r'wrong\s+(?:response|output|answer|link|links|product|products|result|results)|'
+            r'not\s+(?:correct|right|accurate|relevant|related|what\s+i)|'
+            r'incorrect|irrelevant|unrelated|'
+            r'why\s+(?:are\s+you|did\s+you|do\s+you|you)|'
+            r'you\s+(?:gave|given|shown?|showing|said|mentioned)|'
+            r'this\s+is\s+(?:wrong|not|incorrect)|'
+            r'that\s+is\s+(?:wrong|not|incorrect)|'
+            r'what\s+(?:happened|went\s+wrong|is\s+the\s+problem|is\s+wrong)|'
+            # Requests for more detail about a specific product from previous response
+            r'tell\s+me\s+more|more\s+(?:detail|details|info|information)\s+(?:about|on|for|of)|'
+            r'what\s+(?:are\s+the\s+features|is\s+the\s+price\s+of|is\s+the\s+spec)|'
+            r'where\s+(?:can\s+i|do\s+i|should\s+i)|'
+            r'how\s+(?:to\s+buy|can\s+i\s+buy|do\s+i\s+buy|to\s+purchase|to\s+procure|to\s+order)|'
+            # Topic changes signaled by contrast words
+            r'instead\s+(?:of|tell)|different\s+(?:product|item|thing)|'
+            r'what\s+about|how\s+about|rather\s+than|other\s+than|'
+            r'also\s+(?:tell|show|what|how)|'
+            # Pure info queries with no product noun
+            r'registration|vendor\s+registration|dsc|digital\s+signature|'
+            r'emd|earnest\s+money|bid\s+submission|helpdesk|support|contact'
+            r')\b',
+            re.IGNORECASE
+        )
+        if _info_or_followup.search(q_lower):
+            return None
+        # ────────────────────────────────────────────────────────────────────────
+
+
         has_budget_signal = any(w in q_lower for w in ["lakh", "lakhs", "lac", "lacs", "budget", "cost", "rupees", "rs", "₹", "price", "kharidna", "purchase", "need", "chahiye", "requirement", "require"])
+
+        # Also require at least one explicit purchase-action word alongside a budget signal
+        # to prevent pure "what is X rate" or "what is X process" queries from matching.
+        _purchase_action = re.compile(r'\b(?:buy|buying|procure|procuring|order|ordering|kharidna|mangwana|chahiye|chahte|lena)\b', re.IGNORECASE)
+        if has_budget_signal and not _purchase_action.search(q_lower):
+            # If the only budget signals are generic words like "price", "cost", "need", "requirement",
+            # "require" without any explicit purchase-action word — treat as informational query.
+            _weak_only_signals = {"price", "cost", "need", "chahiye", "requirement", "require"}
+            active_signals = [w for w in ["lakh", "lakhs", "lac", "lacs", "budget", "rupees", "rs", "₹", "kharidna"] if w in q_lower]
+            if not active_signals:  # only weak signals fired
+                return None
+
+        # Robust universal category matcher (handles 'table', 'laptop', Devanagari 'ट्रैक्टर', etc.)
+        # Extract both Latin words and Devanagari words
+        q_tokens = [w.strip() for w in re.findall(r'[\u0900-\u097F\w]{2,}', q_lower)]
         
-        # Robust universal category matcher (handles 'table' in 'steel office tables', 'laptop' in 'laptops', 'chair' in 'office chairs')
-        q_tokens = [w.strip() for w in re.findall(r'[a-zA-Z]{3,}', q_lower)]
-        ignored_tokens = {"office", "system", "equipment", "with", "from", "need", "have", "want", "type", "unit", "units", "budget", "lakh", "lakhs", "rupees", "cost", "price", "kharidna", "purchase"}
+        # Mapping common Devanagari product nouns to English category keywords
+        HINDI_PRODUCT_MAP = {
+            "ट्रैक्टर": "tractor", "लैपटॉप": "laptops", "डेस्कटॉप": "desktops",
+            "प्रिंटर": "printers", "कुर्सी": "office chairs", "टेबल": "steel office tables",
+            "पंखे": "ceiling fans", "पंखा": "ceiling fans", "कूलर": "air coolers",
+            "एसी": "split air conditioners", "पेन": "pen", "कलम": "pen", "कैमरा": "cctv bullet cameras"
+        }
         
+        # Normalize Hindi tokens in q_tokens if present
+        for h_word, eng_cat in HINDI_PRODUCT_MAP.items():
+            if h_word in q_lower:
+                q_tokens.append(eng_cat)
+
+        ignored_tokens = {"office", "system", "equipment", "with", "from", "need", "have", "want", "type", "unit", "units", "budget", "lakh", "lakhs", "rupees", "cost", "price", "kharidna", "purchase",
+                          # Add procurement terminology to ignored tokens so they don't accidentally
+                          # match product category names in MAXIMUM_TARGET_CATEGORIES
+                          "rule", "rules", "what", "which", "rate", "rates", "security", "bid", "bids",
+                          "process", "procedure", "steps", "submission", "related", "about", "gfr",
+                          "emd", "earnest", "money", "deposit", "refund", "forfeiture", "exemption",
+                          "procurement", "tender", "clause", "section", "chapter", "guideline", "policy",
+                          "खरीदना", "लेना", "चाहता", "बजट", "लाख", "रुपये"}
+        
+        # ── CATEGORY MATCHING ──
+        # Find the first matching MAXIMUM_TARGET_CATEGORIES entry, BUT also extract
+        # the exact noun the user typed (e.g. 'pen', not 'ball pens'). The DB search
+        # uses word-boundary queries so we prefer the shortest precise noun.
         matched_category = None
+        matched_token = None  # the actual user token that triggered the match
         for cat_kw in MAXIMUM_TARGET_CATEGORIES:
             cat_lower = cat_kw.lower()
+            cat_words = [w.strip() for w in re.findall(r'[a-zA-Z]{3,}', cat_lower)]
+            cat_stems = [w.rstrip('s') for w in cat_words]
             for token in q_tokens:
                 if token not in ignored_tokens:
-                    if token in cat_lower or cat_lower.rstrip('s') in token:
+                    if token in cat_words or token in cat_stems or token.rstrip('s') in cat_stems or token == cat_kw:
                         matched_category = cat_kw
+                        matched_token = token  # remember the exact word from user query
                         break
             if matched_category:
                 break
                 
-        if not matched_category and not (has_budget_signal and any(w in q_lower for w in ["buy", "procure", "purchase", "need", "requirement"])):
+        if not matched_category and not (has_budget_signal and any(w in q_lower for w in ["buy", "procure", "purchase", "need", "requirement", "invest", "acquire", "seek", "seeking", "looking", "planning", "kharid", "kharidna", "lena", "chahiye", "खरीदना", "लेना", "चाहता"])):
             return None
-            
-        category = matched_category if matched_category else "laptop"
-        
-        # Cleanly extract product noun phrase (e.g. "diesel generator set", "solar street lights")
-        clean_q = re.sub(r'^(?:i\s+)?(?:want\s+)?(?:to\s+)?(?:buy\s+)?(?:procure\s+)?(?:purchase\s+)?(?:need\s+)?', '', q_lower, flags=re.IGNORECASE).strip()
-        clean_q = re.sub(r'\s*(?:upto|under|for|with|of|budget|cost|price|rupees|rs|lakh|lakhs|lac|lacs|₹|\d).*$', '', clean_q, flags=re.IGNORECASE).strip()
-        if len(clean_q) >= 3 and clean_q not in ["office", "our", "system", "equipment"]:
-            category = clean_q
-        
-        # 1. Target Quantity extraction (e.g. "10 laptops", "15 units", "20 chairs")
-        qty_match = re.search(r'(\d+)\s*(?:units?|pcs?|nos?|pieces?|laptops?|desktops?|printers?|copiers?|chairs?|beds?|cameras?|pumps?|equipment)?', q_lower)
-        target_qty = int(qty_match.group(1)) if qty_match and qty_match.group(1).isdigit() else None
 
-        # 2. Precision Budget extraction (prioritize explicit lakh/lac/thousand/currency matches)
-        total_budget = None
+            
+        # Cleanly extract product noun phrase (e.g. "tractor", "laptop", "diesel generator set")
+        clean_q = re.sub(r'^(?:i\s+)?(?:am\s+)?(?:looking\s+)?(?:seeking\s+)?(?:interested\s+in\s+)?(?:planning\s+)?(?:wishing\s+)?(?:wish\s+)?(?:want\s+)?(?:to\s+)?(?:invest\s+)?(?:acquire\s+)?(?:buy\s+)?(?:procure\s+)?(?:purchase\s+)?(?:need\s+)?', '', q_lower, flags=re.IGNORECASE).strip()
+        clean_q = re.sub(r'^\d[\d,]*\s*(?:units?|pcs?|nos?|pieces?)?\s*', '', clean_q).strip()
+        clean_q = re.sub(r'\s*\b(?:upto|under|for|with|of|within|budget|cost|price|rupees|rs|lakh|lakhs|lac|lacs|crore|₹|\d).*$', '', clean_q, flags=re.IGNORECASE).strip()
+        clean_q = clean_q.strip('?,.! ')
         
-        lakh_match = re.search(r'(\d+(?:\.\d+)?)\s*(lakh|lakhs|lac|lacs|crore|k|thousand)', q_lower)
+        _GENERIC_NOUNS = {"item", "items", "equipment", "product", "products", "things", "stuff", "goods", "our", "system", "looking", "seeking", "invest", "planning", "office"}
+        
+        # PRIORITY: use the actual noun the user typed (e.g. 'pen') over 'ball pens' from category list
+        # This prevents sending 'ball pens' to DB when user typed 'pen'
+        if matched_token and len(matched_token) >= 2 and matched_token not in _GENERIC_NOUNS:
+            # If the matched token is a single word and cleaner than the multi-word category, use it
+            if len(matched_token.split()) == 1:
+                category = matched_token
+            else:
+                category = matched_category  
+        elif clean_q and len(clean_q) >= 2 and clean_q not in _GENERIC_NOUNS:
+            category = clean_q
+        else:
+            category = matched_category if matched_category else "equipment"
+
+
+        # 1. Precision Budget extraction FIRST (case-insensitive for Lakhs/Lacs/Crores/K/Hindi)
+        total_budget = None
+        cleaned_for_qty = query
+        lakh_match = re.search(r'(\d+(?:\.\d+)?)\s*(lakh|lakhs|lac|lacs|crore|k|thousand|लाख|करोड़)', query, flags=re.IGNORECASE)
         if lakh_match:
             val = float(lakh_match.group(1))
             unit = lakh_match.group(2).lower()
-            if "lakh" in unit or "lac" in unit:
+            if any(k in unit for k in ["lakh", "lac", "लाख"]):
                 total_budget = val * 100000.0
-            elif "crore" in unit:
+            elif any(k in unit for k in ["crore", "करोड़"]):
                 total_budget = val * 10000000.0
-            elif "k" in unit or "thousand" in unit:
+            elif any(k in unit for k in ["k", "thousand"]):
                 total_budget = val * 1000.0
+                
+            cleaned_for_qty = re.sub(r'(\d+(?:\.\d+)?)\s*(lakh|lakhs|lac|lacs|crore|k|thousand|लाख|करोड़)', '', query, flags=re.IGNORECASE)
+            cleaned_for_qty = re.sub(r'\b(?:budget|cost|price|rupees|rs|lacs?|lakhs?|₹)\b', '', cleaned_for_qty, flags=re.IGNORECASE)
 
         if not total_budget:
-            curr_match = re.search(r'(?:₹|rs\.?|inr|rupees?)\s*([\d,]+(?:\.\d+)?)', q_lower) or re.search(r'([\d,]+(?:\.\d+)?)\s*(?:rupees?|inr|rs)', q_lower)
+            curr_match = re.search(r'(?:₹|rs\.?|inr|rupees?)\s*([\d,]+(?:\.\d+)?)', query, flags=re.IGNORECASE) or re.search(r'([\d,]+(?:\.\d+)?)\s*(?:rupees?|inr|rs)', query, flags=re.IGNORECASE)
             if curr_match:
                 raw_val = curr_match.group(1).replace(",", "")
                 try:
                     val = float(raw_val)
                     if val > 100:
                         total_budget = val
+                        cleaned_for_qty = query.replace(curr_match.group(0), "")
                 except ValueError:
                     pass
 
-        if not total_budget and not target_qty:
-            # If user asks a general purchase query without explicit budget/qty, return exact Store Purchase Rule Threshold Guidance
-            formatted_cat = category.capitalize() if category else "Items"
-            return (
-                f"### 📋 Procurement Guidelines & Threshold Rules for **{formatted_cat}**\n\n"
-                f"As per **Rule 3.1.1** of the Chhattisgarh Store Purchase Rules, checking the **Government e-Marketplace (GeM Portal)** is mandatory. If the required item is listed on GeM, purchase must be done through GeM.\n\n"
-                f"If the required item is **not available on GeM**, the applicable non-GeM procurement method depends dynamically on your purchase budget threshold:\n\n"
-                f"| Purchase Budget Threshold | Applicable Procurement Method | Applicable Rule & Authority |\n"
-                f"| :--- | :--- | :--- |\n"
-                f"| **Up to ₹50,000** | **Direct Purchase** without quotation | Rule 4.3.1 / GFR 144 *(Head of Office)* |\n"
-                f"| **₹50,001 to ₹3,00,000** | **Local Purchase Committee (LPC)** / 3 Quotations | Rule 4.3.2 / GFR 155 *(3-Member LPC Committee)* |\n"
-                f"| **₹3,00,001 to ₹5,00,000** | **Limited / Open Tender** (2 State Newspaper Ads) | Rule 4.3.3 *(Head of Department - HOD)* |\n"
-                f"| **Exceeding ₹5,00,000** | **Open e-Tender** on CG e-Procurement Portal | Rule 4.3.3 *(Secretariat / FD Concurrence)* |\n\n"
-                f"👉 **To calculate an exact quotation breakdown or generate a Financial Sanction Note**, please specify your estimated budget or quantity (e.g. *'10 {category} for 2 Lakhs budget'* or *'5 {category} for 40,000 rupees'*)."
-            )
+        # 2. Target Quantity extraction AFTER budget phrase is stripped (supports English, Hindi, Hinglish words)
+        WORD_TO_QTY = {
+            "pair": 2, "couple": 2, "dono": 2, "दो": 2, "do": 2, "two": 2,
+            "three": 3, "tin": 3, "teen": 3, "तीन": 3,
+            "four": 4, "char": 4, "चार": 4,
+            "five": 5, "paanch": 5, "panch": 5, "पाँच": 5, "पांच": 5,
+            "six": 6, "chhe": 6, "छह": 6,
+            "seven": 7, "saat": 7, "सात": 7,
+            "eight": 8, "aath": 8, "आठ": 8,
+            "nine": 9, "nau": 9, "नौ": 9,
+            "ten": 10, "das": 10, "दस": 10,
+            "one": 1, "a": 1, "an": 1, "ek": 1, "एक": 1
+        }
+        
+        target_qty = None
+        d_match = re.search(r'(\d+)\s*(?:units?|pcs?|nos?|pieces?|laptops?|desktops?|printers?|copiers?|chairs?|beds?|cameras?|pumps?|equipment|tractors?|ट्रैक्टर)?', cleaned_for_qty, flags=re.IGNORECASE)
+        if d_match and d_match.group(1).isdigit():
+            target_qty = int(d_match.group(1))
+        else:
+            tokens = [t.strip("?,.!।") for t in cleaned_for_qty.split()]
+            for word, qty in WORD_TO_QTY.items():
+                if word in tokens or (word.isascii() and re.search(rf'\b{re.escape(word)}\b', cleaned_for_qty, flags=re.IGNORECASE)):
+                    target_qty = qty
+                    break
 
-        # Default fallback budget only if target_qty exists without explicit budget (assume benchmark unit pricing)
+        # 3. Check catalog availability if no budget/qty provided
+        if not total_budget and not target_qty:
+            avail = gem_catalog_db.check_catalog_availability(category)
+            formatted_cat = category.capitalize()
+            
+            if avail.get("available"):
+                is_q2 = avail.get("is_q2_bid_only")
+                min_p = avail.get("min_price", 0)
+                gem_url = avail.get("gem_url") or f"https://mkp.gem.gov.in/search?q={category}"
+                
+                if is_q2:
+                    mode_str = "🚜 **Q2 Bid-Only Category** *(Price is NOT fixed. Final price discovery occurs through competitive bidding / e-Tendering under Rule 3.1.1 & GFR 149)*"
+                    price_line = "**Reference Price**: **Price - Bid Only** *(No fixed catalog price; discovered during bidding)*"
+                else:
+                    mode_str = "🛒 **L1 Direct Purchase Category** *(Buyable directly at listed lowest L1 price)*"
+                    price_line = f"**Reference Lowest Unit Price**: **Rs. {min_p:,.2f}**"
+                
+                prod_lines = []
+                for idx, p in enumerate(avail.get("products", [])[:3], start=1):
+                    p_url = p.get("gem_product_url") or gem_url
+                    if is_q2:
+                        prod_lines.append(f"{idx}. [**{p.get('title')}**]({p_url}) — **Price: Bid Only** ({p.get('brand', 'OEM')})")
+                    else:
+                        prod_lines.append(f"{idx}. [**{p.get('title')}**]({p_url}) — **Rs. {float(p.get('min_price', 0)):,.2f}** ({p.get('brand', 'OEM')})")
+                
+                prod_list_str = "\n".join(prod_lines) if prod_lines else "• Live products verified in GeM database"
+                
+                return (
+                    f"### ✅ GeM Catalog Availability: **{formatted_cat}**\n\n"
+                    f"**Availability Status**: **Available on GeM Portal** *(Rule 3.1.1 Procurement Mandatory)*\n\n"
+                    f"**Procurement Mode**: {mode_str}\n\n"
+                    f"{price_line}\n\n"
+                    f"📦 **Verified GeM Products in Database**:\n{prod_list_str}\n\n"
+                    f"🔗 **GeM Portal Link**: [{formatted_cat} Live Search Page]({gem_url})\n\n"
+                    f"---\n\n"
+                    f"👉 **To calculate an exact quotation breakdown or generate a Financial Sanction Note (PDF)**, please specify your quantity or budget (e.g. *'2 {category} for 10 Lakhs budget'* or *'5 {category}'*)."
+                )
+            else:
+                return (
+                    f"### ⚠️ GeM Catalog Availability: **{formatted_cat}**\n\n"
+                    f"**Availability Status**: **Currently NOT Listed on GeM Portal**\n\n"
+                    f"As per **Rule 3.1.1** of the Chhattisgarh Store Purchase Rules, if the required item is **not available on GeM**, non-GeM store purchase rules apply based on your budget threshold:\n\n"
+                    f"| Purchase Budget Threshold | Applicable Procurement Method | Applicable Rule & Authority |\n"
+                    f"| :--- | :--- | :--- |\n"
+                    f"| **Up to ₹50,000** | **Direct Purchase** without quotation | Rule 4.3.1 / GFR 144 *(Head of Office)* |\n"
+                    f"| **₹50,001 to ₹3,00,000** | **Local Purchase Committee (LPC)** / 3 Quotations | Rule 4.3.2 / GFR 155 *(3-Member LPC Committee)* |\n"
+                    f"| **₹3,00,001 to ₹5,00,000** | **Limited / Open Tender** (2 State Newspaper Ads) | Rule 4.3.3 *(Head of Department - HOD)* |\n"
+                    f"| **Exceeding ₹5,00,000** | **Open e-Tender** on CG e-Procurement Portal | Rule 4.3.3 *(Secretariat / FD Concurrence)* |\n\n"
+                    f"👉 **To calculate non-GeM tender requirements or generate a Non-GeM Sanction Approval Note (PDF)**, please specify your budget (e.g. *'50,000 budget for {category}'*)."
+                )
+
+        # Dynamic benchmark price from database for target_qty calculation
         if not total_budget and target_qty:
-            base_unit_price = 38500.0 if "laptop" in category.lower() else 7500.0
+            avail_check = gem_catalog_db.check_catalog_availability(category)
+            base_unit_price = float(avail_check.get("min_price", 10000.0)) if avail_check.get("available") else 10000.0
             total_budget = target_qty * base_unit_price
 
-        res = gem_catalog_db.find_products_in_budget(category, total_budget, target_qty)
+        # ── REAL-TIME SCRAPE WITH USER NOTIFICATION ──────────────────────────────
+        # Use the scrape-signal variant so we can stream "fetching" notice before
+        # the blocking scrape call.  Returns (scraping_triggered: bool, result: dict).
+        scraping_triggered, res = gem_catalog_db.find_products_in_budget_with_scrape_signal(
+            category, total_budget, target_qty
+        )
+        # Store scraping flag so ask_stream can yield status events before/after
+        self._last_scraping_triggered = scraping_triggered
+
         
         # Check if item is NOT available on GeM
         if res.get("catalog_available") == False:
@@ -844,6 +1041,7 @@ class RAGEngine:
                 f"- **Procurement Budget**: **₹{total_budget:,.2f}**\n\n"
                 f"📌 **Mandatory Action Requirement**:\n"
                 f"{non_gem.get('action')}\n\n"
+                f"🔗 **CG e-Procurement Portal Link**: [Chhattisgarh e-Procurement Portal (eproc.cgstate.gov.in)](https://eproc.cgstate.gov.in)\n\n"
                 f"---\n\n"
                 f"📄 **Official Document Actions**\n"
                 f"📥 [Download Non-GeM Sanction & Procurement Approval Note (PDF)](/api/v1/download-sanction-pdf/non_gem_sanction_note.pdf)"
@@ -864,18 +1062,23 @@ class RAGEngine:
         })
         
         lines = [
-            f"**Yes! Verified live GeM catalog availability & budget math for your Rs. {total_budget:,.2f} budget:**\n",
-            "### 📊 GeM L1 Price & Product Breakdown Matrix",
-            "| Model & Brand | Unit Price (Rs.) | Max Purchasable Qty | Calculated Total (Rs.) | L1 Rank | Seller Category | Status |",
+            f"**Yes! Verified live GeM catalog availability for your Rs. {total_budget:,.2f} budget:**\n",
+            "### 📊 GeM Product Breakdown & Procurement Matrix",
+            "| Model & Brand | Unit Price | Max Purchasable Qty | Calculated Total | L1 Rank | Seller Category | Status |",
             "| :--- | :--- | :--- | :--- | :--- | :--- | :--- |"
         ]
         
         for item in matrix[:3]:
             rank_emoji = "🥇" if item["rank"] == "L1" else ("🥈" if item["rank"] == "L2" else "🥉")
             status_str = "✅ Fits Budget" if item.get("target_qty_fits", True) else "⚠️ Exceeds Budget"
-            gem_link = item.get("gem_url") or "https://mkp.gem.gov.in"
+            gem_link = item.get("gem_url") or f"https://mkp.gem.gov.in/search?q={category}"
+            is_bid_item = "Bid Only" in item.get("seller_type", "")
+            
+            u_price_str = "Price - Bid Only" if is_bid_item else f"Rs. {item['unit_price']:,.2f}"
+            tot_price_str = "Discovered via Bidding" if is_bid_item else f"Rs. {item['calculated_total_cost']:,.2f}"
+            
             lines.append(
-                f"| [**{item['title']}**]({gem_link}) | Rs. {item['unit_price']:,.2f} | **{item['max_purchasable_qty']} Units** | Rs. {item['calculated_total_cost']:,.2f} | {rank_emoji} **{item['rank']}** | {item['seller_type']} | {status_str} |"
+                f"| [**{item['title']}**]({gem_link}) | {u_price_str} | **{item['max_purchasable_qty']} Units** | {tot_price_str} | {rank_emoji} **{item['rank']}** | {item['seller_type']} | {status_str} |"
             )
             
         lines.append("\n---")
@@ -1718,33 +1921,9 @@ Hinglish:"""
         orig_lower = original_query.lower() if original_query else query_lower
         combined_query_lower = f"{query_lower} {orig_lower}"
         # Intent classification for unified mode
+        # In unified mode, always search both vendor and government databases for maximum coverage
         if role == "unified":
-            vendor_keywords = [
-                "vendor", "vendors", "register", "registration", "login", "password", "sign up", "signup",
-                "vendor manual", "bid submission", "submit bid", "dsc", "digital signature",
-                "token", "challan", "payment", "online emd", "emd payment", "refund",
-                "auction", "reverse auction", "gem registration", "customer reference number",
-                "crn", "browser setup", "edge setup", "java", "internet explorer", "bidder",
-                "kese", "kaise", "bane", "banae", "panjikar", "panjikaran"
-            ]
-            govt_keywords = [
-                "rule", "rules", "gfr", "bhandar", "purchase rules", "purchase rule",
-                "भंडार", "क्रय", "नियम", "appendix", "annexure", "sanction", "financial power",
-                "purchase committee", "procurement of works", "procurement of goods",
-                "consulting services", "limited tender", "single tender", "proprietary",
-                "emd exemption", "security deposit", "tender notice", "notice period"
-            ]
-            
-            # Check matches
-            has_vendor = any(w in combined_query_lower for w in vendor_keywords)
-            has_govt = any(w in combined_query_lower for w in govt_keywords)
-            
-            if has_vendor and not has_govt:
-                role = "vendor"
-                print("   ℹ️ Auto-routed unified query to VENDOR database based on intent keywords")
-            elif has_govt and not has_vendor:
-                role = "government_officer"
-                print("   ℹ️ Auto-routed unified query to GOVERNMENT database based on intent keywords")
+            print("   ℹ️ Unified mode: searching both vendor and government databases")
 
         # Always search both vendor and govt stores (Option D — unified mode)
         vendor_store = self.vector_store_manager.get_vendor_store()
@@ -2333,7 +2512,17 @@ Hinglish:"""
             if override_answer:
                 print("   🎯 Custom Q&A override or correction matched — returning canned response.")
                 sources_data = self.get_query_sources(question, role, detected_lang)
-                if detected_lang == "hi":
+                if detected_lang == "hi-Latn":
+                    override_answer_hinglish = language_service.translate_to_hinglish(override_answer)
+                    return {
+                        "answer": override_answer_hinglish,
+                        "sources": sources_data.get("sources", ["Admin Override"]),
+                        "source_refs": sources_data.get("source_refs", []),
+                        "rule_citations": sources_data.get("rule_citations", []),
+                        "detected_language": detected_lang,
+                        "role_used": role
+                    }
+                elif detected_lang == "hi":
                     override_answer_hi = language_service.translate_to_hindi(override_answer)
                     return {
                         "answer": override_answer_hi,
@@ -2358,11 +2547,11 @@ Hinglish:"""
         _t_total = time.time()
         _timings: Dict[str, float] = {}
         try:
-            # Step 1: Translate Hindi to English using Google Translate (NO LLM!)
+            # Step 1: Translate Hindi/Hinglish to English using Google Translate (NO LLM!)
             _t0 = time.time()
-            if detected_lang == "hi":
+            if detected_lang in ["hi", "hi-Latn"]:
                 english_query = language_service.translate_to_english(question)
-                print(f"   📝 Translated: {english_query[:80]}...")
+                print(f"   📝 Translated ({detected_lang}): {english_query[:80]}...")
             else:
                 english_query = question
             _timings["1_translate_query"] = time.time() - _t0
@@ -2542,9 +2731,11 @@ Hinglish:"""
             context = "\n\n---\n\n".join(context_parts)
             _timings["4_build_context"] = time.time() - _t0
             
-            # Step 5: Generate prompt instructing the LLM in English for high reasoning quality
-            # Concise rule mapping — only injected when query is about GFR rules
-            is_gfr_query = any(w in english_query.lower() for w in ["gfr", "rule", "gem", "emd", "bid security", "tender", "msme"]) and not any(w in english_query.lower() for w in ["cvc", "vigilance", "corruption"]) and not is_threshold_query
+            is_gfr_query = (
+                any(w in english_query.lower() for w in ["gfr", "general financial rule", "rule 170", "rule 171", "rule 162", "rule 144", "rule 149", "rule 154", "rule 155", "rule 161", "rule 166"])
+                and not any(w in english_query.lower() for w in ["cg", "chhattisgarh", "store purchase", "bhandar", "state rule", "local rule", "cvc", "vigilance", "corruption"])
+                and not is_threshold_query
+            )
             is_process_query = any(w in english_query.lower() for w in ["process", "step", "how to", "procedure", "follow", "submit", "register", "upload", "prepare"])
             gfr_rule_mapping_instructions = """
 Key GFR Rules (cite exactly): Rule 144=buying principles; Rule 149=GeM portal; Rule 154=purchase without quotation (up to ₹50k); Rule 155=Local Purchase Committee (₹50k–₹2.5L); Rule 159=Mandatory publication of tender enquiries (Page 37); Rule 161=Advertised/Open Tender (above ₹25L) (Page 38); Rule 162=Limited Tender (up to ₹25L, min 3 suppliers); Rule 163=Two-bid system; Rule 166=Single Tender (proprietary/emergency) (Page 40); Rule 170=EMD/Bid Security (2–5%, MSEs/Startups exempt); Rule 171=Performance Security (3–10%); Rules 177–196=Procurement of Services.
@@ -2654,11 +2845,14 @@ Key GFR Rules (cite exactly): Rule 144=buying principles; Rule 149=GeM portal; R
                 answer_raw = answer_raw.strip()
             _timings["6_llm_generate"] = time.time() - _t0
             
-            # Step 7: Translate answer back to Hindi if the user asked in Hindi
+            # Step 7: Translate answer back to Hindi / Hinglish if requested or detected
             _t0 = time.time()
-            if detected_lang == "hi":
+            if detected_lang == "hi-Latn":
+                print("   🌐 Translating LLM response to Hinglish (Roman script)...")
+                answer_cleaned = self._clean_no_rule_noise(answer_raw)
+                final_answer = language_service.translate_to_hinglish(answer_cleaned)
+            elif detected_lang == "hi":
                 print("   🌐 Translating English LLM response back to Hindi...")
-                # Clean GFR name / noise from English BEFORE translating to Hindi
                 answer_cleaned = self._clean_no_rule_noise(answer_raw)
                 final_answer = language_service.translate_to_hindi(answer_cleaned)
             else:
@@ -2829,6 +3023,7 @@ Rewrite this as a clear, self-contained search query (1 sentence, English only, 
         print(f"👤 Role: {role} | 🌐 Language: {detected_lang}")
 
         # Check GeM Budget & Catalog Feasibility Queries
+        self._last_scraping_triggered = False
         gem_budget_response = self.evaluate_gem_budget_query(question)
         if gem_budget_response:
             print("   📊 [GeM Budget Engine] Returning GeM catalog breakdown & DFP sanction authority (stream)...")
@@ -2840,9 +3035,34 @@ Rewrite this as a clear, self-contained search query (1 sentence, English only, 
                 "detected_language": detected_lang,
                 "role_used": role
             }
-            yield {"type": "token", "text": gem_budget_response}
+            if getattr(self, "_last_scraping_triggered", False):
+                status_text = (
+                    "🔍 **Fetching live product catalog directly from Government e-Marketplace (GeM) Portal...**\n*(This item was not in local cache; fetching live catalog data may take up to 30s)*\n\n"
+                    if detected_lang != "hi" else
+                    "🔍 **गवर्नमेंट ई-मार्केटप्लेस (GeM) पोर्टल से सीधे लाइव उत्पाद कैटलॉग प्राप्त किया जा रहा है...**\n*(यह आइटम स्थानीय कैश में नहीं था; लाइव कैटलॉग डेटा प्राप्त करने में 30 सेकंड तक का समय लग सकता है)*\n\n"
+                )
+                yield {"type": "token", "text": status_text}
+            
+            # Translate GeM Budget response based on detected language script
+            final_gem_text = gem_budget_response
+            if detected_lang == "hi":
+                try:
+                    final_gem_text = language_service.translate_to_hindi(gem_budget_response)
+                except Exception as e:
+                    print(f"⚠️ Hindi translation exception for GeM budget response: {e}")
+            elif detected_lang == "hi-Latn":
+                try:
+                    final_gem_text = language_service.translate_to_hinglish(gem_budget_response)
+                except Exception as e:
+                    print(f"⚠️ Hinglish translation exception for GeM budget response: {e}")
+
+            
+            yield {"type": "token", "text": final_gem_text}
             yield {"type": "done"}
             return
+
+
+
 
         # Check custom Q&A overrides / corrections
         try:
@@ -2899,8 +3119,35 @@ Rewrite this as a clear, self-contained search query (1 sentence, English only, 
                 contextualized_query = english_query
             _timings["1b_contextualize_query"] = time.time() - _t0
             
+            # Conversational follow-up patterns — if detected AND conversation history exists,
+            # skip the domain-keyword guard so the LLM can respond naturally.
+            _CONVERSATIONAL_PATTERNS = re.compile(
+                r'\b(?:'
+                r'why|wrong|incorrect|not\s+right|what\s+happened|that\s+is|this\s+is|'
+                r'you\s+(?:gave|shown?|mentioned|said|told)|'
+                r'tell\s+me\s+more|more\s+(?:detail|info|information)|'
+                r'what\s+about\s+the|how\s+about\s+the|'
+                r'first\s+(?:one|option|product|item|laptop|tractor|pen)|'
+                r'second\s+(?:one|option|product|item)|'
+                r'third\s+(?:one|option|product|item)|'
+                r'previous|above\s+mentioned|the\s+above|listed\s+above|'
+                r'your\s+(?:previous|last|earlier)\s+(?:response|answer|reply|output)|'
+                r'instead|different\s+(?:product|option)|another\s+option|'
+                r'which\s+(?:one|product|option)\s+(?:is|should|would)|'
+                r'can\s+you\s+(?:clarify|explain|elaborate|tell\s+me)|'
+                r'not\s+(?:correct|accurate|relevant|what\s+i)|'
+                r'also\s+(?:tell|show|give)|apart\s+from'
+                r')\b',
+                re.IGNORECASE
+            )
+            is_conversational_followup = (
+                bool(conversation_history) and 
+                _CONVERSATIONAL_PATTERNS.search(contextualized_query)
+            )
             # --- Level 2 Intent Guard: check off-topic on the contextualized query ---
-            intent_response = None if is_follow_up_reply else _check_off_topic(contextualized_query, detected_lang)
+            # Skip domain guard for: explicit follow-up replies OR conversational follow-up patterns
+            intent_response = None if (is_follow_up_reply or is_conversational_followup) else _check_off_topic(contextualized_query, detected_lang)
+
             if intent_response is not None:
                 print("   💬 Greeting / off-topic detected — returning canned response (stream).")
                 yield {"type": "start", "sources": [], "rule_citations": [], "detected_language": detected_lang, "role_used": role}
@@ -3082,8 +3329,11 @@ Rewrite this as a clear, self-contained search query (1 sentence, English only, 
             context = "\n\n---\n\n".join(context_parts)
             _timings["4_build_context"] = time.time() - _t0
             
-            # Step 5: Generate prompt
-            is_gfr_query = any(w in english_query.lower() for w in ["gfr", "rule", "gem", "emd", "bid security", "tender", "msme"]) and not any(w in english_query.lower() for w in ["cvc", "vigilance", "corruption"]) and not is_threshold_query
+            is_gfr_query = (
+                any(w in english_query.lower() for w in ["gfr", "general financial rule", "rule 170", "rule 171", "rule 162", "rule 144", "rule 149", "rule 154", "rule 155", "rule 161", "rule 166"])
+                and not any(w in english_query.lower() for w in ["cg", "chhattisgarh", "store purchase", "bhandar", "state rule", "local rule", "cvc", "vigilance", "corruption"])
+                and not is_threshold_query
+            )
             is_process_query = any(w in english_query.lower() for w in ["process", "step", "how to", "procedure", "follow", "submit", "register", "upload", "prepare"])
             gfr_rule_mapping_instructions = """
 Key GFR Rules (cite exactly): Rule 144=buying principles; Rule 149=GeM portal; Rule 154=purchase without quotation (up to ₹50k); Rule 155=Local Purchase Committee (₹50k–₹2.5L); Rule 159=Mandatory publication of tender enquiries (Page 37); Rule 161=Advertised/Open Tender (above ₹25L) (Page 38); Rule 162=Limited Tender (up to ₹25L, min 3 suppliers); Rule 163=Two-bid system; Rule 166=Single Tender (proprietary/emergency) (Page 40); Rule 170=EMD/Bid Security (2–5%, MSEs/Startups exempt); Rule 171=Performance Security (3–10%); Rules 177–196=Procurement of Services.
@@ -3489,11 +3739,20 @@ Key GFR Rules (cite exactly): Rule 144=buying principles; Rule 149=GeM portal; R
                     else:
                         accumulated_answer = first_table_part
 
-            # After full stream: clean noise and budget-correct
+            # After full stream: clean noise and translate based on detected language script
             cleaned = self._clean_no_rule_noise(accumulated_answer)
-            # For Hinglish queries, transliterate to Roman script
-            if detected_lang == "hi-Latn":
-                cleaned = self.translate_to_hinglish(cleaned)
+            if detected_lang == "hi":
+                try:
+                    cleaned = language_service.translate_to_hindi(cleaned)
+                except Exception as e:
+                    print(f"⚠️ Hindi post-stream translation exception: {e}")
+            elif detected_lang == "hi-Latn":
+                try:
+                    cleaned = language_service.translate_to_hinglish(cleaned)
+                except Exception as e:
+                    print(f"⚠️ Hinglish post-stream translation exception: {e}")
+
+
             
             # ALWAYS yield a replace event with the finalized answer at the end.
             # This guarantees that the UI gets the final clean, spelling-corrected text.

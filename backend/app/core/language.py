@@ -507,6 +507,52 @@ class LanguageService:
         return text
 
     @staticmethod
+    def translate_to_hinglish(text: str) -> str:
+        """Translate English or Hindi text into natural Roman script Hinglish."""
+        if not text or not text.strip():
+            return text
+
+        try:
+            from app.services.admin_config_service import admin_config_service
+            config = admin_config_service.get_config()
+            if not config.get("translation_enabled", True):
+                return text
+        except Exception:
+            config = {}
+
+        try:
+            from langchain_community.llms import Ollama
+            from app.core.config import settings
+
+            print(f"   [Translating response to Hinglish using model {settings.TRANSLATION_MODEL}...]")
+            local_translator = Ollama(
+                base_url=settings.OLLAMA_BASE_URL,
+                model=settings.TRANSLATION_MODEL,
+                temperature=0,
+                num_ctx=2048,
+                timeout=60,
+            )
+            prompt = (
+                "You are an AI assistant for the Chhattisgarh e-Procurement Portal.\n"
+                "Convert the following response into clear, natural Hinglish (Hindi written using the English/Latin alphabet).\n\n"
+                "Constraints:\n"
+                "- Keep all markdown formatting (headers, bolding, bullet points, numbers, tables, citations, URLs) intact.\n"
+                "- Write Hindi words in Latin script (e.g. 'Chhattisgarh Store Purchase Rules ke anusar, open tender ke liye niyam yeh hain:').\n"
+                "- Keep technical terms in English (e.g. Open Tender, Limited Tender, GeM portal, L1 bidder, EMD, PBG, Rule 4.3.3).\n"
+                "- Output ONLY the final Hinglish text.\n\n"
+                f"Text to translate:\n{text}\n\n"
+                "Hinglish Output:"
+            )
+            res = local_translator.invoke(prompt).strip()
+            for prefix in ["Hinglish Output:", "Hinglish Translation:", "Output:"]:
+                if prefix in res:
+                    res = res.split(prefix)[-1].strip()
+            return res if res else text
+        except Exception as e:
+            print(f"   [Hinglish translation exception: {e}]")
+            return text
+
+    @staticmethod
     def translate_to_hindi(text: str) -> str:
         """Translate English to Hindi using Google Translate with local Ollama fallback"""
         if not text or not text.strip():
@@ -791,7 +837,7 @@ class LanguageService:
 
     @staticmethod
     def translate_to_hinglish(text: str) -> str:
-        """Convert Devanagari Hindi text into a Roman-script Hinglish answer."""
+        """Convert English or Hindi text into natural Roman-script Hinglish."""
         if not text or not text.strip():
             return text
 
@@ -803,12 +849,12 @@ class LanguageService:
         except Exception:
             config = {}
 
-        # Prefer a local model conversion for natural Hinglish output.
+        # Use local LLM for natural, conversational Roman-script Hinglish translation.
         try:
             from langchain_community.llms import Ollama
             from app.core.config import settings
 
-            print(f"   [Converting Hindi to Hinglish using local model {settings.TRANSLATION_MODEL}...]")
+            print(f"   [Converting response to Hinglish using local model {settings.TRANSLATION_MODEL}...]")
             local_translator = Ollama(
                 base_url=settings.OLLAMA_BASE_URL,
                 model=settings.TRANSLATION_MODEL,
@@ -816,72 +862,56 @@ class LanguageService:
                 num_ctx=4096,
                 timeout=120
             )
-            prompt = (
-                "You are a translator that converts Hindi written in Devanagari script into natural, conversational Roman-script Hinglish.\n"
-                "Preserve all formatting, bullets, numbered lists, headings, and line breaks exactly.\n"
-                "Keep abbreviations and technical terms like EMD, GFR, GeM, L1, DSC, CRN, PAN, GST, and portal names unchanged.\n"
-                "Do NOT output any Devanagari or other non-Latin script.\n"
-                "Output only the Hinglish translation without any explanations.\n\n"
-                f"Text:\n{text}\n\nHinglish:"
-            )
-            translated_text = local_translator.invoke(prompt).strip()
-            for sep in ["Hinglish:", "Translation:", "Note:", "नोट:", "Output:"]:
-                if sep in translated_text:
-                    translated_text = translated_text.split(sep)[-1].strip()
+            lines = text.split("\n")
+            translated_lines = []
+            for line in lines:
+                stripped_line = line.strip()
+                if not stripped_line:
+                    translated_lines.append("")
+                    continue
+                    
+                if stripped_line.startswith("|") and stripped_line.endswith("|"):
+                    # Keep Markdown table lines unchanged to preserve exact column structure and links
+                    translated_lines.append(line)
+                elif stripped_line.startswith("http://") or stripped_line.startswith("https://") or stripped_line.startswith("📥") or stripped_line.startswith("[") or stripped_line.startswith("#"):
+                    # Preserve links, section headers (###), and action buttons
+                    translated_lines.append(line)
 
-            if translated_text.startswith('"') and translated_text.endswith('"'):
-                translated_text = translated_text[1:-1].strip()
-            if translated_text.startswith("'") and translated_text.endswith("'"):
-                translated_text = translated_text[1:-1].strip()
+                else:
+                    # Translate single prose line to clean Hinglish using local LLM
+                    prompt = (
+                        "Translate the following sentence into natural Roman-script Hinglish (Hindi written using the English alphabet).\n"
+                        "Example: 'Must be procured through GeM Portal' -> 'Isse Government e-Marketplace (GeM Portal) ke madhyam se khareedna mandatory hai.'\n"
+                        "Do NOT use Devanagari Hindi script. Return ONLY the Hinglish translation line without adding extra quotes or explanation.\n\n"
+                        f"English Text: {stripped_line}\n"
+                        "Hinglish Translation:"
+                    )
+                    try:
+                        res = local_translator.invoke(prompt).strip()
+                        res = res.replace("</s>", "").strip()
 
-            if translated_text and not HINDI_RANGE.search(translated_text):
-                return re.sub(r'\s+', ' ', translated_text).strip()
+                        for sep in ["Hinglish Translation:", "Hinglish:", "Translation:", "[/INST]"]:
+                            if sep in res:
+                                res = res.split(sep)[-1].strip()
+                        res = res.strip('"\'')
+                        if res and not HINDI_RANGE.search(res) and len(res) < len(stripped_line) * 3:
+                            translated_lines.append(res)
+                        else:
+                            translated_lines.append(line)
+                    except Exception:
+                        translated_lines.append(line)
+
+                        
+            return "\n".join(translated_lines)
+
         except Exception as e:
             print(f"   [Hinglish conversion failed: {e}]")
 
-        # Fallback: transliterate Hindi text to Latin script using indic-transliteration.
-        try:
-            import builtins
-            if not hasattr(builtins, 'unicode'):
-                builtins.unicode = str
-
-            from indic_transliteration import sanscript
-            from indic_transliteration.sanscript import transliterate
-
-            raw = transliterate(text, sanscript.DEVANAGARI, sanscript.IAST)
-            normalized = raw.lower()
-
-            # Remove stray Devanagari characters that may appear in the transliteration output.
-            normalized = re.sub(r'[\u0900-\u097F]+', '', normalized)
-
-            replacements = {
-                'ā': 'a', 'ī': 'i', 'ū': 'u', 'ṝ': 'r', 'ṛ': 'r', 'ḷ': 'l',
-                'ṅ': 'ng', 'ñ': 'n', 'ṇ': 'n', 'ś': 'sh', 'ṣ': 'sh',
-                'ṭ': 't', 'ḍ': 'd', 'ḥ': 'h', 'ṃ': 'm', 'ṁ': 'm',
-                'ē': 'e', 'ō': 'o', 'ç': 'ch', 'ǒ': 'o', 'á': 'a', 'é': 'e',
-                'í': 'i', 'ó': 'o', 'ú': 'u', 'ä': 'a', 'ë': 'e', 'ï': 'i',
-            }
-            for src, dst in replacements.items():
-                normalized = normalized.replace(src, dst)
-
-            # Common Hinglish lexical fixes
-            normalized = re.sub(r'\bhaiṃ\b', 'hain', normalized)
-            normalized = re.sub(r'\bhaiṁ\b', 'hain', normalized)
-            normalized = re.sub(r'\bjaṃ\b', 'jam', normalized)
-            normalized = re.sub(r'\bjā\b', 'ja', normalized)
-            normalized = re.sub(r'\bsaṃbhavit\b', 'sambhavit', normalized)
-            normalized = re.sub(r'\bāyā\b', 'aya', normalized)
-            normalized = re.sub(r'\bā\b', 'a', normalized)
-            normalized = re.sub(r'\bī\b', 'i', normalized)
-            normalized = re.sub(r'\s+', ' ', normalized).strip()
-
-            normalized = re.sub(r'[\u0900-\u097F]+', '', normalized)
-            if normalized and not HINDI_RANGE.search(normalized):
-                return normalized
-        except Exception as e:
-            print(f"   [Hinglish romanization fallback failed: {e}]")
-
         return text
+
+
+
+
 
     @staticmethod
     def _is_network_translation_error(err_str: str) -> bool:

@@ -339,6 +339,21 @@ const ChatWidget = () => {
     const pdfPendingPageRef = useRef(null);
     const pdfContainerRef = useRef(null);
     const lastUserQueryRef = useRef('');
+    const widgetRef = useRef(null);
+
+    // Auto-minimise chatbot when clicking outside the chatbot layout
+    useEffect(() => {
+        const handleClickOutside = (event) => {
+            if (isOpen && widgetRef.current && !widgetRef.current.contains(event.target)) {
+                setIsOpen(false);
+            }
+        };
+
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+        };
+    }, [isOpen]);
 
     // Load PDF.js dynamically
     useEffect(() => {
@@ -1176,7 +1191,7 @@ const ChatWidget = () => {
     const unsatisfiedQueries = (adminAnalytics?.queries || []).filter(q => q.feedback === 'unsatisfied');
 
     return (
-        <div className={`cg-chat-container ${showPdf ? 'with-pdf' : ''}`}>
+        <div className={`cg-chat-container ${showPdf ? 'with-pdf' : ''}`} ref={widgetRef}>
             {/* Launcher */}
             {!isOpen && (
                 <button className="cg-chat-toggle" onClick={() => setIsOpen(true)} title="Open CG e-Procurement Assistant">

@@ -29,6 +29,7 @@ class Settings:
     TRANSLATION_MODEL = "sarvam-cpu"
     
     # Qdrant Configuration
+    QDRANT_URL = os.getenv("QDRANT_URL", None)
     VENDOR_COLLECTION = "vendor_manuals"
     GOVT_COLLECTION = "govt_rules"
 

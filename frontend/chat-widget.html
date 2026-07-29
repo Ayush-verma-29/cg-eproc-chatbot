@@ -2810,6 +2810,15 @@
             if (menu && btn && !menu.contains(e.target) && !btn.contains(e.target)) closeMenu();
         });
 
+        // Auto-minimise chatbot when clicking outside chatbot layout
+        document.addEventListener('mousedown', (e) => {
+            const container = document.getElementById('chatContainer');
+            const win = document.getElementById('chatWindow');
+            if (win && win.classList.contains('open') && container && !container.contains(e.target)) {
+                minimiseChat();
+            }
+        });
+
         // ───────────────────────────────────────────────────
         // ROLE SELECTION
         // ───────────────────────────────────────────────────

@@ -27,6 +27,7 @@ MAXIMUM_TARGET_CATEGORIES = [
     "digital signage", "public address systems", "microphones", "amplifiers", "audio mixers", "conference systems",
     "lamination machines", "paper shredders", "currency counting machines", "fake note detectors", "token display systems",
     "queue management systems", "interactive kiosks", "attendance punch machines", "identity card printers",
+    "ball pens", "gel pens", "pen", "pens", "fountain pens", "markers", "whiteboard markers",
 
     # 2. Office Furniture, Fixtures & Interior (60 categories)
     "office chairs", "executive chairs", "ergonomic chairs", "visitor chairs", "revolving chairs", "wooden executive desks",

@@ -1,0 +1,157 @@
+| **air conditioner** | 8 | ₹108,398 | ₹168,000 | https://mkp.gem.gov.in/air-conditioner/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **air cooler** | 8 | ₹6,700 | ₹8,000 | https://mkp.gem.gov.in/air-cooler/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **air purifier** | 7 | ₹15,149 | ₹20,490 | https://mkp.gem.gov.in/air-purifier/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **ambulance** | 6 | ₹30,000 | ₹30,000 | https://mkp.gem.gov.in/ambulance/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **attendance register** | 12 | ₹40 | ₹173 | https://mkp.gem.gov.in/attendance-register/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **autoclave** | 9 | ₹23,800 | ₹200,000 | https://mkp.gem.gov.in/autoclave/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **ball pen** | 5 | ₹10 | ₹180 | https://mkp.gem.gov.in/ball-pen/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **barcode scanner** | 6 | ₹1,558 | ₹2,499 | https://mkp.gem.gov.in/barcode-scanner/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **bicycle** | 10 | ₹3,925 | ₹5,900 | https://mkp.gem.gov.in/bicycle/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **binding machine** | 7 | ₹20 | ₹29 | https://mkp.gem.gov.in/binding-machine/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **biometric device** | 4 | ₹19,000 | ₹20,600 | https://mkp.gem.gov.in/biometric-device/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **blanket** | 10 | ₹240 | ₹405 | https://mkp.gem.gov.in/blanket/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **bp apparatus** | 4 | ₹547 | ₹750 | https://mkp.gem.gov.in/bp-apparatus/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **brush cutter** | 5 | ₹15,000 | ₹15,000 | https://mkp.gem.gov.in/brush-cutter/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **calculator** | 6 | ₹200 | ₹200 | https://mkp.gem.gov.in/calculator/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **cctv** | 4 | ₹2,200 | ₹18,500 | https://mkp.gem.gov.in/cctv/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **cctv camera** | 7 | ₹2,650 | ₹3,700 | https://mkp.gem.gov.in/cctv-camera/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **ceiling fan** | 7 | ₹1,373 | ₹2,000 | https://mkp.gem.gov.in/ceiling-fan/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **centrifuge** | 8 | ₹2,000 | ₹3,100 | https://mkp.gem.gov.in/centrifuge/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **chair** | 5 | ₹4,200 | ₹8,900 | https://mkp.gem.gov.in/chair/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **cleaning mop** | 8 | ₹750 | ₹5,000 | https://mkp.gem.gov.in/cleaning-mop/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **computer monitor** | 2 | ₹2,000 | ₹2,550 | https://mkp.gem.gov.in/computer-monitor/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **computer printer** | 11 | ₹8,880 | ₹11,399 | https://mkp.gem.gov.in/computer-printer/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **computer printers** | 17 | ₹7,800 | ₹30,644 | https://mkp.gem.gov.in/computer-printers/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **conference table** | 10 | ₹15,000 | ₹15,000 | https://mkp.gem.gov.in/conference-table/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **copier paper** | 16 | ₹170 | ₹220 | https://mkp.gem.gov.in/copier-paper/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **defibrillator** | 5 | ₹162,000 | ₹225,000 | https://mkp.gem.gov.in/defibrillator/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **dental chair** | 5 | ₹300,000 | ₹315,000 | https://mkp.gem.gov.in/dental-chair/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **desk telephone** | 4 | ₹15 | ₹17 | https://mkp.gem.gov.in/desk-telephone/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **desktop** | 4 | ₹29,500 | ₹40,000 | https://mkp.gem.gov.in/desktop/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **desktop computer** | 8 | ₹22,500 | ₹22,500 | https://mkp.gem.gov.in/desktop-computer/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **desktop computers** | 3 | ₹32,000 | ₹40,000 | https://mkp.gem.gov.in/desktop-computers/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **diary register** | 12 | ₹40 | ₹173 | https://mkp.gem.gov.in/diary-register/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **diesel generator** | 9 | ₹248,200 | ₹477,000 | https://mkp.gem.gov.in/diesel-generator/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **diesel power generator** | 4 | ₹95,000 | ₹250,000 | https://mkp.gem.gov.in/diesel-power-generator/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **digital board** | 8 | ₹20,000 | ₹25,900 | https://mkp.gem.gov.in/digital-board/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **domestic refrigerators** | 4 | ₹14,000 | ₹25,000 | https://mkp.gem.gov.in/domestic-refrigerators/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **drone** | 4 | ₹1,300,000 | ₹3,000,000 | https://mkp.gem.gov.in/drone/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **dustbin** | 9 | ₹150 | ₹160 | https://mkp.gem.gov.in/dustbin/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **dvr nvr** | 8 | ₹4,499 | ₹6,600 | https://mkp.gem.gov.in/dvr-nvr/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **e-rickshaw** | 9 | ₹74,950 | ₹144,900 | https://mkp.gem.gov.in/e-rickshaw/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **ecg machine** | 8 | ₹19,000 | ₹24,000 | https://mkp.gem.gov.in/ecg-machine/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **electric kettle** | 7 | ₹390 | ₹540 | https://mkp.gem.gov.in/electric-kettle/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **electric motor** | 12 | ₹4,000 | ₹12,390 | https://mkp.gem.gov.in/electric-motor/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **electrical cable** | 11 | ₹10 | ₹25 | https://mkp.gem.gov.in/electrical-cable/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **epabx system** | 4 | ₹15 | ₹17 | https://mkp.gem.gov.in/epabx-system/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **executive table** | 11 | ₹12,000 | ₹22,000 | https://mkp.gem.gov.in/executive-table/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **external hard drive** | 11 | ₹8,240 | ₹15,000 | https://mkp.gem.gov.in/external-hard-drive/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **file folder** | 8 | ₹12 | ₹24 | https://mkp.gem.gov.in/file-folder/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **fire alarm** | 12 | ₹16,000 | ₹16,000 | https://mkp.gem.gov.in/fire-alarm/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **fire extinguisher** | 7 | ₹1,000 | ₹1,000 | https://mkp.gem.gov.in/fire-extinguisher/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **fire hose** | 7 | ₹1,400 | ₹2,221 | https://mkp.gem.gov.in/fire-hose/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **first aid kit** | 2 | ₹300 | ₹370 | https://mkp.gem.gov.in/first-aid-kit/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **floor cleaner phenyl** | 7 | ₹50,000 | ₹50,000 | https://mkp.gem.gov.in/floor-cleaner-phenyl/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **fogging machine** | 7 | ₹23,000 | ₹31,000 | https://mkp.gem.gov.in/fogging-machine/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **gel pen** | 16 | ₹5 | ₹150 | https://mkp.gem.gov.in/gel-pen/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **generator** | 4 | ₹95,000 | ₹250,000 | https://mkp.gem.gov.in/generator/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **geyser** | 12 | ₹2,900 | ₹5,360 | https://mkp.gem.gov.in/geyser/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **gps device** | 1 | ₹4,467 | ₹4,467 | https://mkp.gem.gov.in/gps-device/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **gum boots** | 2 | ₹651 | ₹795 | https://mkp.gem.gov.in/gum-boots/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **hand sanitizer** | 8 | ₹22 | ₹95 | https://mkp.gem.gov.in/hand-sanitizer/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **hdmi cable** | 2 | ₹98,500 | ₹98,500 | https://mkp.gem.gov.in/hdmi-cable/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **hospital bed** | 4 | ₹7,999 | ₹14,500 | https://mkp.gem.gov.in/hospital-bed/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **icu bed** | 9 | ₹24,999 | ₹35,500 | https://mkp.gem.gov.in/icu-bed/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **insecticide** | 4 | ₹5 | ₹5 | https://mkp.gem.gov.in/insecticide/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **interactive flat panel** | 10 | ₹48,000 | ₹73,565 | https://mkp.gem.gov.in/interactive-flat-panel/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **keyboard mouse** | 6 | ₹600 | ₹865 | https://mkp.gem.gov.in/keyboard-mouse/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **lamination machine** | 8 | ₹100 | ₹110 | https://mkp.gem.gov.in/lamination-machine/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **laptop** | 5 | ₹49,000 | ₹60,000 | https://mkp.gem.gov.in/laptop/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **laptop entry** | 3 | ₹39,990 | ₹41,495 | https://mkp.gem.gov.in/laptop-entry/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **laptop notebook** | 3 | ₹49,000 | ₹50,000 | https://mkp.gem.gov.in/laptop-notebook/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **laptop rugged** | 3 | ₹504,000 | ₹600,000 | https://mkp.gem.gov.in/laptop-rugged/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **lawn mower** | 10 | ₹3,100 | ₹5,555 | https://mkp.gem.gov.in/lawn-mower/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **led bulb** | 10 | ₹90 | ₹350 | https://mkp.gem.gov.in/led-bulb/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **led light** | 4 | ₹2,200 | ₹3,800 | https://mkp.gem.gov.in/led-light/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **led panel light** | 3 | ₹80 | ₹95 | https://mkp.gem.gov.in/led-panel-light/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **led street light** | 9 | ₹500 | ₹5,000 | https://mkp.gem.gov.in/led-street-light/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **led tube light** | 3 | ₹80 | ₹95 | https://mkp.gem.gov.in/led-tube-light/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **liquid handwash** | 4 | ₹52 | ₹74 | https://mkp.gem.gov.in/liquid-handwash/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **mcb** | 9 | ₹70 | ₹110 | https://mkp.gem.gov.in/mcb/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **mccb** | 12 | ₹500 | ₹3,800 | https://mkp.gem.gov.in/mccb/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **mccb circuit breakers** | 4 | ₹3,500 | ₹14,000 | https://mkp.gem.gov.in/mccb-circuit-breakers/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **metal detector** | 8 | ₹1,899 | ₹3,375 | https://mkp.gem.gov.in/metal-detector/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **microscope** | 8 | ₹3,000 | ₹3,500 | https://mkp.gem.gov.in/microscope/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **microwave oven** | 4 | ₹7,068 | ₹16,490 | https://mkp.gem.gov.in/microwave-oven/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **modular switch** | 7 | ₹22 | ₹30 | https://mkp.gem.gov.in/modular-switch/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **modular workstation** | 11 | ₹1,000 | ₹8,900 | https://mkp.gem.gov.in/modular-workstation/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **monoblock pump** | 3 | ₹2,040 | ₹2,450 | https://mkp.gem.gov.in/monoblock-pump/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **n95 mask** | 1 | ₹1,200 | ₹1,200 | https://mkp.gem.gov.in/n95-mask/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **nebulizer** | 7 | ₹640 | ₹719 | https://mkp.gem.gov.in/nebulizer/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **network switch** | 1 | ₹43,943,517 | ₹43,943,517 | https://mkp.gem.gov.in/network-switch/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **notice board** | 9 | ₹1,000 | ₹1,000 | https://mkp.gem.gov.in/notice-board/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **pa system** | 10 | ₹1,900 | ₹4,950 | https://mkp.gem.gov.in/pa-system/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **paper shredder** | 2 | ₹3,399 | ₹3,450 | https://mkp.gem.gov.in/paper-shredder/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **patient monitor** | 5 | ₹24,885 | ₹29,100 | https://mkp.gem.gov.in/patient-monitor/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **ph meter** | 10 | ₹700 | ₹1,000 | https://mkp.gem.gov.in/ph-meter/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **photocopier** | 3 | ₹2,000 | ₹4,400 | https://mkp.gem.gov.in/photocopier/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **pos terminal** | 7 | ₹12,999 | ₹29,700 | https://mkp.gem.gov.in/pos-terminal/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **printer** | 5 | ₹7,800 | ₹16,500 | https://mkp.gem.gov.in/printer/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **projector** | 7 | ₹2,000 | ₹5,057 | https://mkp.gem.gov.in/projector/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **pulse oximeter** | 5 | ₹409 | ₹900 | https://mkp.gem.gov.in/pulse-oximeter/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **pvc pipe** | 4 | ₹150 | ₹245 | https://mkp.gem.gov.in/pvc-pipe/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **raincoat** | 10 | ₹210 | ₹6,666 | https://mkp.gem.gov.in/raincoat/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **reflective jacket** | 9 | ₹135 | ₹450 | https://mkp.gem.gov.in/reflective-jacket/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **refrigerator** | 8 | ₹10,080 | ₹14,995 | https://mkp.gem.gov.in/refrigerator/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **revolving chair** | 10 | ₹2,500 | ₹8,900 | https://mkp.gem.gov.in/revolving-chair/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **rubber stamp** | 11 | ₹150 | ₹153 | https://mkp.gem.gov.in/rubber-stamp/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **safety helmet** | 9 | ₹135 | ₹220 | https://mkp.gem.gov.in/safety-helmet/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **safety shoes** | 10 | ₹665 | ₹899 | https://mkp.gem.gov.in/safety-shoes/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **sanitary pad** | 2 | ₹60 | ₹83 | https://mkp.gem.gov.in/sanitary-pad/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **sedan car** | 3 | ₹460,592 | ₹479,512 | https://mkp.gem.gov.in/sedan-car/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **smoke detector** | 4 | ₹530 | ₹571 | https://mkp.gem.gov.in/smoke-detector/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **sofa set** | 5 | ₹15,000 | ₹15,000 | https://mkp.gem.gov.in/sofa-set/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **solar inverter** | 9 | ₹13,500 | ₹13,515 | https://mkp.gem.gov.in/solar-inverter/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **solar pump** | 8 | ₹40,000 | ₹72,000 | https://mkp.gem.gov.in/solar-pump/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **solar street light** | 7 | ₹2,000 | ₹16,300 | https://mkp.gem.gov.in/solar-street-light/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **solar water heater** | 5 | ₹9,950 | ₹33,750 | https://mkp.gem.gov.in/solar-water-heater/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **speaker system** | 5 | ₹160 | ₹700 | https://mkp.gem.gov.in/speaker-system/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **spectrophotometer** | 3 | ₹23,500 | ₹24,500 | https://mkp.gem.gov.in/spectrophotometer/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **spray pump** | 4 | ₹650 | ₹990 | https://mkp.gem.gov.in/spray-pump/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **stamp pad** | 10 | ₹20 | ₹27 | https://mkp.gem.gov.in/stamp-pad/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **stapler** | 9 | ₹50 | ₹1,000 | https://mkp.gem.gov.in/stapler/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **steel almirah** | 1 | ₹15,000 | ₹15,000 | https://mkp.gem.gov.in/steel-almirah/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **sticky notes** | 4 | ₹500 | ₹500 | https://mkp.gem.gov.in/sticky-notes/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **stretcher** | 12 | ₹5,600 | ₹6,000 | https://mkp.gem.gov.in/stretcher/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **submersible pump** | 8 | ₹11,000 | ₹15,236 | https://mkp.gem.gov.in/submersible-pump/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **suction machine** | 6 | ₹2,890 | ₹5,440 | https://mkp.gem.gov.in/suction-machine/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **surgical gloves** | 10 | ₹11 | ₹2,800 | https://mkp.gem.gov.in/surgical-gloves/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **suv vehicle** | 3 | ₹460,592 | ₹479,512 | https://mkp.gem.gov.in/suv-vehicle/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **syringe pump** | 3 | ₹18,129 | ₹19,030 | https://mkp.gem.gov.in/syringe-pump/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **table** | 4 | ₹12,000 | ₹22,000 | https://mkp.gem.gov.in/table/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **tablet computer** | 6 | ₹9,999 | ₹13,899 | https://mkp.gem.gov.in/tablet-computer/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **tarpaulin** | 13 | ₹150 | ₹150 | https://mkp.gem.gov.in/tarpaulin/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **television** | 10 | ₹10,000 | ₹14,299 | https://mkp.gem.gov.in/television/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **television tv** | 4 | ₹24,000 | ₹35,000 | https://mkp.gem.gov.in/television-tv/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **tent** | 10 | ₹210 | ₹6,666 | https://mkp.gem.gov.in/tent/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **thermal printer** | 7 | ₹3,000 | ₹4,000 | https://mkp.gem.gov.in/thermal-printer/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **thermometer** | 1 | ₹121 | ₹121 | https://mkp.gem.gov.in/thermometer/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **tissue paper** | 3 | ₹10 | ₹10 | https://mkp.gem.gov.in/tissue-paper/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **total station** | 3 | ₹1,000,000 | ₹2,550,000 | https://mkp.gem.gov.in/total-station/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **touch kiosk** | 7 | ₹50,000 | ₹50,001 | https://mkp.gem.gov.in/touch-kiosk/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **tractor** | 8 | ₹10,000 | ₹10,000 | https://mkp.gem.gov.in/tractor/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **uniform fabric** | 7 | ₹200 | ₹358 | https://mkp.gem.gov.in/uniform-fabric/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **ups** | 10 | ₹10,000 | ₹14,700 | https://mkp.gem.gov.in/ups/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **video conference** | 3 | ₹3,540 | ₹70,000 | https://mkp.gem.gov.in/video-conference/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **visitor chair** | 3 | ₹5,000 | ₹5,000 | https://mkp.gem.gov.in/visitor-chair/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **voltage stabilizer** | 9 | ₹2,080 | ₹3,450 | https://mkp.gem.gov.in/voltage-stabilizer/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **walkie talkie** | 7 | ₹25,499 | ₹45,000 | https://mkp.gem.gov.in/walkie-talkie/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **washing machine** | 7 | ₹12,500 | ₹24,159 | https://mkp.gem.gov.in/washing-machine/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **water cooler** | 7 | ₹7,870 | ₹8,708 | https://mkp.gem.gov.in/water-cooler/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **water meter** | 7 | ₹2,000 | ₹45,225 | https://mkp.gem.gov.in/water-meter/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **water purifier** | 9 | ₹5,000 | ₹5,000 | https://mkp.gem.gov.in/water-purifier/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **water tank** | 12 | ₹30,000 | ₹30,000 | https://mkp.gem.gov.in/water-tank/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **weighing scale** | 7 | ₹700 | ₹838 | https://mkp.gem.gov.in/weighing-scale/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **wheelchair** | 4 | ₹48,999 | ₹72,500 | https://mkp.gem.gov.in/wheelchair/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **whiteboard** | 2 | ₹20 | ₹29 | https://mkp.gem.gov.in/whiteboard/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |
+| **whiteboard marker** | 12 | ₹10 | ₹15 | https://mkp.gem.gov.in/whiteboard-marker/search.json?sort_by=unit_listing_price&sort_order=asc&page=1 |

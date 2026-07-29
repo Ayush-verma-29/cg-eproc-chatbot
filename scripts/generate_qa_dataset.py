@@ -85,10 +85,12 @@ def fetch_all_chunks() -> list:
     print("Reading chunks from local Qdrant Vector Store...")
     all_chunks = []
 
+    qdrant_url = getattr(settings, "QDRANT_URL", None) or os.getenv("QDRANT_URL")
+
     # Govt Store
-    if os.path.exists(settings.GOVT_DB_DIR):
-        print(f"Reading from Government DB directory: {settings.GOVT_DB_DIR}")
-        client_govt = QdrantClient(path=str(settings.GOVT_DB_DIR))
+    if qdrant_url or os.path.exists(settings.GOVT_DB_DIR):
+        print(f"Reading from Government DB (URL: {qdrant_url or settings.GOVT_DB_DIR})...")
+        client_govt = QdrantClient(url=qdrant_url) if qdrant_url else QdrantClient(path=str(settings.GOVT_DB_DIR))
         try:
             offset = None
             while True:
@@ -121,9 +123,9 @@ def fetch_all_chunks() -> list:
             client_govt.close()
 
     # Vendor Store
-    if os.path.exists(settings.VENDOR_DB_DIR):
-        print(f"Reading from Vendor DB directory: {settings.VENDOR_DB_DIR}")
-        client_vendor = QdrantClient(path=str(settings.VENDOR_DB_DIR))
+    if qdrant_url or os.path.exists(settings.VENDOR_DB_DIR):
+        print(f"Reading from Vendor DB (URL: {qdrant_url or settings.VENDOR_DB_DIR})...")
+        client_vendor = QdrantClient(url=qdrant_url) if qdrant_url else QdrantClient(path=str(settings.VENDOR_DB_DIR))
         try:
             offset = None
             while True:

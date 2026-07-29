@@ -263,11 +263,16 @@ class MockRetriever:
         return self.store.similarity_search(query, k=self.k)
 
 class QdrantVectorStore:
-    def __init__(self, path: str, collection_name: str, embedding_function):
+    def __init__(self, path: str, collection_name: str, embedding_function, url: Optional[str] = None):
         self.path = path
         self.collection_name = collection_name
         self.embedding_function = embedding_function
-        self.client = QdrantClient(path=self.path)
+        
+        qdrant_url = url or getattr(settings, "QDRANT_URL", None) or os.getenv("QDRANT_URL")
+        if qdrant_url:
+            self.client = QdrantClient(url=qdrant_url)
+        else:
+            self.client = QdrantClient(path=self.path)
         self._init_collection()
         self._collection = MockCollection(self)
 

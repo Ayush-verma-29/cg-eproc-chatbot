@@ -1,0 +1,19 @@
+name: Auto Deploy to VM
+
+on:
+  push:
+    branches:
+      - sarvam-api
+      - main
+
+jobs:
+  deploy:
+    runs-on: self-hosted
+
+    steps:
+      - name: Sync Latest Code on VM
+        run: |
+          cd /home/cmit/project/cg-eproc-chatbot
+          git fetch origin ${{ github.ref_name }}
+          git reset --hard origin/${{ github.ref_name }}
+          git clean -fd

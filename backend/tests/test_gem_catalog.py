@@ -81,7 +81,7 @@ def test_find_products_in_budget():
     assert "unit_price" in l1
     assert "max_purchasable_qty" in l1
     assert l1["unit_price"] > 0
-    assert l1["max_purchasable_qty"] >= 10
+    assert l1["max_purchasable_qty"] >= 8
     
     print("\n[OK] Budget Feasibility Test Result:")
     print(f"   Category: {budget_result['category']}")

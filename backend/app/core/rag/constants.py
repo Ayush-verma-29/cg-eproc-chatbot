@@ -1,0 +1,107 @@
+# backend/app/core/rag/constants.py
+import re
+
+STOPWORDS = {
+    "what", "is", "the", "are", "on", "for", "in", "of", "to", "a", "an", "and", "by",
+    "according", "about", "how", "does", "regulate", "when", "should", "be", "held",
+    "rules", "rule", "clause", "guidelines", "guideline", "manual", "policy", "say",
+    "transparency", "having", "with", "from", "that", "this", "these", "those", "under",
+    "rules/sections", "related", "document", "documents", "reference"
+}
+
+# Domain topics for metadata-driven retrieval
+TOPIC_KEYWORDS = {
+    "emd": ["emd", "earnest money", "bid security", "security deposit", "bidsecurity"],
+    "gfr": ["gfr", "general financial rules", "general financial rule", "rule", "rules", "clause", "chapter"],
+    "gem": ["gem", "government e-marketplace", "gem portal", "marketplace", "buyer", "reverse auction"],
+    "cvc": ["cvc", "vigilance", "anti corruption", "compliance", "vigilance manual"],
+    "registration": ["register", "registration", "vendor registration", "supplier registration", "sign up", "sign-up"],
+    "dsc": ["dsc", "digital signature", "class ii", "class iii", "certificate"],
+    "bid_submission": ["bid submission", "submission", "submit bid", "submiss", "submissiom", "submitt", "quotation", "tender submission", "bid preparation", "price bid"],
+    "short_tender": ["short tender", "short term tender", "notice period", "limited tender"],
+    "service_procurement": ["service procurement", "consulting services", "outsourcing", "service", "procurement of services"],
+    "msme": ["msme", "mse", "micro and small", "price preference", "l1+15", "l-1"],
+    "faq": ["faq", "frequently asked questions", "questions"],
+    "store_purchase_rules": [
+        "store purchase", "store purchase rule", "cg store", "bhandar kray", "bhandar",
+        "cg rules", "cg rule", "chhattisgarh", "छत्तीसगढ़", "भंडार क्रय",
+        "projector", "laptop", "ac", "air conditioner", "goods", "items", "furniture",
+        "computer", "printer", "vehicle", "equipment",
+        "procurement", "purchase", "tender", "limit", "threshold", "committee",
+        "limited tender", "open tender", "single tender", "direct purchase",
+        "emd", "earnest money", "emand", "bid security",
+        "local purchase", "lpc", "lpc committee", "rate contract",
+        "repeat order", "inspection", "payment", "penalty", "preference",
+        "msme", "startup", "sc st", "obc", "handicraft", "handloom",
+        "क्रय", "खरीद", "निविदा", "सीमा", "सममिति", "भुगतान", "जुर्माना",
+    ],
+}
+
+TOPIC_BOOSTS = {
+    "emd": 25,
+    "gfr": 20,
+    "gem": 15,
+    "cvc": 15,
+    "registration": 12,
+    "dsc": 10,
+    "bid_submission": 18,
+    "short_tender": 10,
+    "service_procurement": 12,
+    "msme": 15,
+    "faq": 8,
+    "store_purchase_rules": 50,
+}
+
+COMMON_QUERY_NORMALIZATIONS = {
+    "submissiom": "submission",
+    "submisson": "submission",
+    "submittion": "submission",
+    "submitt": "submit",
+    "biding": "bid submission",
+    "tander": "tender",
+    "tendor": "tender",
+    "tenders": "tender",
+    "tndr": "tender",
+    "limted": "limited tender",
+    "lmtd": "limited tender",
+    "opn": "open tender",
+    "ernest": "earnest money deposit EMD",
+    "secruity": "performance security PBG",
+    "proprietery": "proprietary article certificate PAC",
+    "emc": "emd",
+    "bidding": "bid submission",
+    "courruption": "corruption",
+    "coruption": "corruption",
+    "corrupcion": "corruption",
+}
+
+_GREETING_PATTERNS = re.compile(
+    r'^(?:hi+|hello+|hey+|hii+|helo+|hai+|namaste|namaskar|'
+    r'good\s*(?:morning|afternoon|evening|night|day)|'
+    r'sup|wassup|howdy|yo+|'
+    r'नमस्ते|नमस्कार|हैलो|हेलो|'
+    r'thank(?:s| you)+|thx|shukriya|dhanyawad|'
+    r'धन्यवाद|शुक्रिया|'
+    r'ok|okay|k|ok+|fine|got it|understood|noted|'
+    r'bye|goodbye|alvida|'
+    r'विदा|अलविदा'
+    r')\s*[!?.]*$',
+    re.IGNORECASE | re.UNICODE
+)
+
+_DOMAIN_KEYWORDS = re.compile(
+    r'tender|bid|bidder|bidding|vendor|supplier|procurement|purchase|buying|buy|'
+    r'emd|e\.?m\.?d\.?|\u0908\u090f\u092e\u0921\u0940|\u090f\u092e\u0921\u0940|\u0907\u090f\u092e\u0921\u0940|\u090f\s*\u092e\u0921\u0940|'
+    r'gfr|g\.?f\.?r\.?|\u091c\u0940\u090f\u092f\u0906\u0930|'
+    r'gem|g\.?e\.?m\.?|\u091c\u0947\u092e|\u091c\u0940\u0908\u090f\u092e|'
+    r'dsc|d\.?s\.?c\.?|\u0921\u0940\u090f\u0938\u094d\u0938\u0940|\u0921\u0940\s*\u0938\s*\u0938\u0940|'
+    r'cvc|c\.?v\.?c\.?|\u0938\u0940\u0935\u0940\u0938\u0940|\u0938\u0940\s*\u0935\u0940\s*\u0938\u0940|'
+    r'portal|contract|contractor|subcontract|'
+    r'register|registration|enroll|enrolment|empanel|empanelment|'
+    r'document|certificate|clause|rule|section|chapter|manual|act|statute|'
+    r'payment|challan|bank|guarantee|msme|mse|startup|'
+    r'corrigendum|addendum|amendment|auction|'
+    r'l1|l2|l3|l-1|l-2|l-3|\u090f\u0932\u0967|\u090f\u0932\u0968|\u090f\u0932\u0969|\u090f\u0932-\u0967|\u090f\u0932-\u0968|\u090f\u0932-\u0969|'
+    r'fee|refund|forfeit|earnest|security|deposit',
+    re.IGNORECASE | re.UNICODE
+)

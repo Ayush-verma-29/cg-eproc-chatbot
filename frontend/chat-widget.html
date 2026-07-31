@@ -2110,7 +2110,9 @@
             }
         }
 
-        const API = 'http://localhost:8001/api/v1';
+        const API = (window.location.origin && window.location.origin.startsWith('http'))
+            ? (window.location.origin + '/api/v1')
+            : 'http://localhost:8001/api/v1';
         let sessionId = null;
         let currentRole = null;
         let isMaximised = false;

@@ -22,11 +22,17 @@ class Settings:
                      VENDOR_DB_DIR, GOVT_DB_DIR]:
         dir_path.mkdir(parents=True, exist_ok=True)
 
-    # Ollama Configuration
+    # Ollama Fallback & Embedding Configuration
     OLLAMA_BASE_URL = os.getenv("OLLAMA_URL", "http://localhost:11434")
     EMBEDDING_MODEL = "bge-m3"
-    LLM_MODEL = "cg-procurement-chatbot"
-    TRANSLATION_MODEL = "sarvam-cpu"
+    LLM_MODEL = os.getenv("LLM_MODEL", "cg-procurement-chatbot")
+    FALLBACK_LLM_MODEL = os.getenv("FALLBACK_LLM_MODEL", "cg-procurement-chatbot")
+    TRANSLATION_MODEL = os.getenv("TRANSLATION_MODEL", "sarvam-cpu")
+    
+    # Sarvam 105 Configuration
+    SARVAM_API_KEY = os.getenv("SARVAM_API_KEY", "sk_wnn7d9p5_Wwo3KdUINlvAYW0GkKEh4WRv")
+    SARVAM_API_URL = os.getenv("SARVAM_API_URL", "https://api.sarvam.ai/v1/chat/completions")
+    SARVAM_MODEL = os.getenv("SARVAM_MODEL", "sarvam-105b")
     
     # Qdrant Configuration
     QDRANT_URL = os.getenv("QDRANT_URL", None)

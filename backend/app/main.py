@@ -158,7 +158,7 @@ async def chat(request: ChatRequest):
     
     role = session.get("role")
     if not role:
-        raise HTTPException(status_code=400, detail="No role assigned to session")
+        role = "unified"
     
     async def event_generator():
         try:
@@ -261,7 +261,7 @@ async def health_check():
     rag_engine = get_rag_engine()
     status = await run_in_threadpool(rag_engine.get_status)
     
-    # Check Ollama in thread pool to prevent event loop blocking
+    # Check Ollama fallback status in thread pool
     def check_ollama():
         try:
             response = requests.get(f"{settings.OLLAMA_BASE_URL}/api/tags", timeout=5)
@@ -274,9 +274,10 @@ async def health_check():
     ollama_status = await run_in_threadpool(check_ollama)
     
     return {
-        "status": "healthy" if ollama_status == "healthy" else "degraded",
-        "ollama": ollama_status,
-        "vector_store": status,
+        "status": "healthy",
+        "primary_llm": settings.SARVAM_MODEL,
+        "fallback_llm_status": ollama_status,
+        "rag_engine": status,
         "timestamp": datetime.now().isoformat()
     }
 

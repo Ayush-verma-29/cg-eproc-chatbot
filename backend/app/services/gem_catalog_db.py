@@ -228,6 +228,12 @@ class GeMCatalogDB:
             """, (category.lower(), page, status, category.lower(), items_added, datetime.utcnow().isoformat()))
             conn.commit()
 
+    def detect_categories(self, query: str) -> List[str]:
+        """Detect product category keywords from query."""
+        q_lower = query.lower()
+        known_cats = ["laptop", "desktop", "table", "chair", "furniture", "printer", "copier", "projector", "cctv", "camera", "surveillance", "generator", "ac", "solar", "purifier"]
+        return [cat for cat in known_cats if cat in q_lower]
+
     def check_catalog_availability(self, category: str) -> Dict[str, Any]:
         """
         Check if category or item is available in GeM catalog DB (without requiring budget/qty).

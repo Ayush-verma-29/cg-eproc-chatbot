@@ -54,12 +54,19 @@
 
         /* ── GeM Bounce Animation Specs ── */
         @keyframes bounce1 {
-            0%, 20%, 50%, 80%, 100% {
+
+            0%,
+            20%,
+            50%,
+            80%,
+            100% {
                 transform: translateY(0);
             }
+
             40% {
                 transform: translateY(-8px);
             }
+
             60% {
                 transform: translateY(-4px);
             }
@@ -96,7 +103,7 @@
         }
 
         /* HIDE LAUNCHER BUTTON INSTANTLY WHEN CHAT WINDOW IS OPEN */
-        #chatWindow.open ~ #chatToggleBtn,
+        #chatWindow.open~#chatToggleBtn,
         #chatToggleBtn.open-state {
             display: none !important;
             visibility: hidden !important;
@@ -198,10 +205,10 @@
             display: none;
             position: fixed;
             background: #1a2744;
-            border: 1px solid rgba(255,255,255,0.18);
+            border: 1px solid rgba(255, 255, 255, 0.18);
             border-radius: 14px;
             padding: 16px 18px;
-            box-shadow: 0 8px 36px rgba(0,0,0,0.5);
+            box-shadow: 0 8px 36px rgba(0, 0, 0, 0.5);
             z-index: 10000001;
             color: #e8eef8;
             font-size: 12.5px;
@@ -238,7 +245,7 @@
             font-size: 11.5px;
             opacity: 0.72;
             margin-top: 8px;
-            border-top: 1px solid rgba(255,255,255,0.12);
+            border-top: 1px solid rgba(255, 255, 255, 0.12);
             padding-top: 8px;
         }
 
@@ -753,6 +760,7 @@
             cursor: pointer;
             transition: all 0.2s ease;
         }
+
         .cg-inline-citation:hover {
             background: #dbeafe;
             color: #1d4ed8;
@@ -864,8 +872,15 @@
         }
 
         @keyframes micPulse {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.25); }
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.25);
+            }
         }
 
         /* TTS Speaker button on bot bubble */
@@ -881,8 +896,16 @@
             line-height: 1;
             margin-left: 2px;
         }
-        .cg-speak-btn:hover { color: #628ec8; background: rgba(98,142,200,0.1); }
-        .cg-speak-btn.speaking { color: #ef4444; animation: micPulse 1.2s ease-in-out infinite; }
+
+        .cg-speak-btn:hover {
+            color: #628ec8;
+            background: rgba(98, 142, 200, 0.1);
+        }
+
+        .cg-speak-btn.speaking {
+            color: #ef4444;
+            animation: micPulse 1.2s ease-in-out infinite;
+        }
 
         .cg-copy-btn {
             background: none;
@@ -895,8 +918,15 @@
             transition: color .2s, background .2s;
             line-height: 1;
         }
-        .cg-copy-btn:hover { color: #22c55e; background: rgba(34,197,94,0.08); }
-        .cg-copy-btn.copied { color: #22c55e; }
+
+        .cg-copy-btn:hover {
+            color: #22c55e;
+            background: rgba(34, 197, 94, 0.08);
+        }
+
+        .cg-copy-btn.copied {
+            color: #22c55e;
+        }
 
         /* Floating stop-voice banner */
         #voiceStopBanner {
@@ -905,13 +935,13 @@
             bottom: 70px;
             left: 50%;
             transform: translateX(-50%);
-            background: linear-gradient(135deg,#ef4444,#b91c1c);
+            background: linear-gradient(135deg, #ef4444, #b91c1c);
             color: white;
             font-size: 12px;
             font-weight: 600;
             padding: 7px 16px;
             border-radius: 24px;
-            box-shadow: 0 4px 16px rgba(239,68,68,.35);
+            box-shadow: 0 4px 16px rgba(239, 68, 68, .35);
             cursor: pointer;
             z-index: 999;
             align-items: center;
@@ -919,8 +949,14 @@
             white-space: nowrap;
             transition: opacity .2s;
         }
-        #voiceStopBanner:hover { opacity: .88; }
-        #voiceStopBanner.visible { display: flex; }
+
+        #voiceStopBanner:hover {
+            opacity: .88;
+        }
+
+        #voiceStopBanner.visible {
+            display: flex;
+        }
 
         /* Premium circular Send button with dual states */
         #sendBtn {
@@ -1610,7 +1646,8 @@
             <li>CVC guidelines, approvals &amp; corrigendum</li>
             <li>GeM portal and MSME price preference</li>
         </ul>
-        <div class="tt-tip">💡 Say <strong>"Hello Assistant"</strong> to speak hands-free, or <strong>"speak" / "bolo"</strong> to hear the answer.</div>
+        <div class="tt-tip">💡 Say <strong>"Hello Assistant"</strong> to speak hands-free, or <strong>"speak" /
+                "bolo"</strong> to hear the answer.</div>
     </div>
 
     <div id="chatContainer">
@@ -1635,12 +1672,12 @@
                 <div id="chatHeader">
                     <div class="cg-header-left">
                         <div class="cg-logo-tooltip-wrap">
-                            <span class="cg-header-logo" id="cgLogoIcon"
-                                onmouseenter="showWelcomePopup(this)"
+                            <span class="cg-header-logo" id="cgLogoIcon" onmouseenter="showWelcomePopup(this)"
                                 onmouseleave="hideWelcomePopup()">🏛️</span>
                         </div>
                         <div class="cg-header-info">
-                            <span class="cg-header-title">CG e-Procurement Assistant<span class="cg-powered-by"> (powered by
+                            <span class="cg-header-title">CG e-Procurement Assistant<span class="cg-powered-by">
+                                    (powered by
                                     AI)</span></span>
                             <span class="cg-header-sub" id="headerSub">Ask anything about procurement</span>
                         </div>
@@ -1685,8 +1722,10 @@
                     <div class="cg-dropdown" id="dropdownMenu">
                         <button class="cg-dd-item" onclick="toggleSpeechLanguage()">
                             <svg viewBox="0 0 24 24" width="16" height="16" fill="#555">
-                                <path d="M12.87 15.07l-2.54-2.51.03-.03c1.74-1.94 2.98-4.17 3.71-6.53H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z"/>
-                            </svg>Speech: <span id="speechLangLabel" style="font-weight: bold; color: #4a74aa; margin-left: 4px;">English</span>
+                                <path
+                                    d="M12.87 15.07l-2.54-2.51.03-.03c1.74-1.94 2.98-4.17 3.71-6.53H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z" />
+                            </svg>Speech: <span id="speechLangLabel"
+                                style="font-weight: bold; color: #4a74aa; margin-left: 4px;">English</span>
                         </button>
                         <button class="cg-dd-item" onclick="clearChat()">
                             <svg viewBox="0 0 24 24" width="16" height="16" fill="#555">
@@ -1768,15 +1807,19 @@
                     <div id="inputArea" class="hide-when-minimised" style="position:relative;">
                         <!-- Floating stop-voice banner -->
                         <div id="voiceStopBanner" onclick="stopVoice(true)" title="Stop voice">
-                            <svg viewBox="0 0 24 24" width="14" height="14" fill="white"><path d="M6 6h12v12H6z"/></svg>
+                            <svg viewBox="0 0 24 24" width="14" height="14" fill="white">
+                                <path d="M6 6h12v12H6z" />
+                            </svg>
                             Stop Voice
                         </div>
                         <div class="cg-input-wrap">
                             <input type="text" id="chatInput" placeholder="Ask about tenders, vendors, EMD..."
                                 onkeypress="onKey(event)">
-                            <button class="cg-mic-btn" id="micBtn" onclick="toggleMic()" title="Voice input (click to speak)">
+                            <button class="cg-mic-btn" id="micBtn" onclick="toggleMic()"
+                                title="Voice input (click to speak)">
                                 <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
-                                    <path d="M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z" />
+                                    <path
+                                        d="M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z" />
                                 </svg>
                             </button>
                         </div>
@@ -1794,7 +1837,8 @@
                     <!-- Language footer -->
                     <div id="langFooter" class="hide-when-minimised">
                         <span id="langFooterText">English</span>
-                        <span id="wakeWordStatus" style="color: #475569; font-weight: 500; display: none;">🎙️ Hands-free enabled (Say "Hello Assistant")</span>
+                        <span id="wakeWordStatus" style="color: #475569; font-weight: 500; display: none;">🎙️
+                            Hands-free enabled (Say "Hello Assistant")</span>
                         <span id="langFooterTime" style="color: #64748b; font-weight: normal;"></span>
                     </div>
                 </div>
@@ -1955,10 +1999,13 @@
                     <div id="tabOverrides" class="admin-tab-content">
                         <!-- FAQ Overrides -->
                         <div class="admin-section-title">🎯 FAQ Overrides (Bypass LLM)</div>
-                        <div class="admin-form-group" style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px;">
+                        <div class="admin-form-group"
+                            style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px;">
                             <div style="display: flex; gap: 6px;">
-                                <input type="text" id="addFaqQuery" placeholder="User query pattern..." style="flex: 1; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 11px; outline: none; box-sizing: border-box;">
-                                <button class="admin-btn" onclick="addFaqOverrideRule()" style="flex-shrink: 0;">Add Override</button>
+                                <input type="text" id="addFaqQuery" placeholder="User query pattern..."
+                                    style="flex: 1; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 11px; outline: none; box-sizing: border-box;">
+                                <button class="admin-btn" onclick="addFaqOverrideRule()" style="flex-shrink: 0;">Add
+                                    Override</button>
                             </div>
                             <textarea id="addFaqAnswer" placeholder="Bypassed answer response (Markdown supported)..."
                                 style="width: 100%; min-height: 80px; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 11px; font-family: inherit; outline: none; box-sizing: border-box; resize: vertical;"></textarea>
@@ -2094,12 +2141,12 @@
         function showWelcomePopup(target) {
             const popup = document.getElementById('cgWelcomePopup');
             if (!popup) return;
-            
+
             const rect = target.getBoundingClientRect();
             // Align to bottom-left of target icon
             popup.style.top = (rect.bottom + window.scrollY + 8) + 'px';
             popup.style.left = (rect.left + window.scrollX) + 'px';
-            
+
             popup.classList.add('visible');
         }
 
@@ -2243,7 +2290,7 @@
             const w = document.getElementById('chatWindow');
 
             w.classList.remove('minimised');
-            
+
             // Expand both width and height in-place
             c.style.width = '880px';
             c.style.maxWidth = 'calc(100vw - 30px)';
@@ -2523,10 +2570,18 @@
                     document.getElementById('pdfPageInput').max = pdfDoc.numPages;
                     renderPage(pageNum);
                 }).catch(function (err) {
-                    console.error("Error loading PDF:", err);
-                    ctx.clearRect(0, 0, canvas.width, canvas.height);
-                    ctx.fillStyle = '#ef4444';
-                    ctx.fillText('Error loading PDF: ' + err.message, 20, 40);
+                    console.warn("Primary PDF worker failed (" + err.message + "), retrying with disableWorker fallback mode...");
+                    pdfjsLib.getDocument({ url: cacheBustUrl, disableWorker: true, isEvalSupported: true }).promise.then(function (pdfDoc_) {
+                        pdfDoc = pdfDoc_;
+                        document.getElementById('pdfPageCount').textContent = `/ ${pdfDoc.numPages}`;
+                        document.getElementById('pdfPageInput').max = pdfDoc.numPages;
+                        renderPage(pageNum);
+                    }).catch(function (err2) {
+                        console.error("Error loading PDF:", err2);
+                        ctx.clearRect(0, 0, canvas.width, canvas.height);
+                        ctx.fillStyle = '#ef4444';
+                        ctx.fillText('Error loading PDF: ' + err2.message, 20, 40);
+                    });
                 });
             } else {
                 renderPage(pageNum);
@@ -2907,7 +2962,7 @@
             closeMenu();
             const box = document.getElementById('chatMessages');
             box.querySelectorAll('.cg-msg-row').forEach(row => row.remove());
-            
+
             const overlay = document.getElementById('cgStartOverlay');
             if (overlay) {
                 overlay.style.display = 'flex';
@@ -3013,7 +3068,7 @@
 
                         let tableHtml = '<div class="cg-table-wrapper" style="overflow-x: auto; margin: 8px 0; border-radius: 6px; border: 1px solid #cbd5e1; box-shadow: 0 2px 6px rgba(0,0,0,0.05); background: #ffffff;">';
                         tableHtml += '<table style="width: 100%; border-collapse: collapse; font-size: 11px; text-align: left; table-layout: auto;">';
-                        
+
                         // Header
                         tableHtml += '<thead><tr style="background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%); color: #ffffff;">';
                         headerCells.forEach(cell => {
@@ -3160,7 +3215,7 @@
                     const docBaseUrlEscaped = docBaseUrl.split('#')[0].replace(/'/g, "\\'");
                     const highlightTerm = ruleCitations && ruleCitations.length ? ruleCitations[0] : extractHighlightTerm(lastUserQuery || '');
                     const highlightTermEscaped = highlightTerm.replace(/'/g, "\\'");
-                    
+
                     escaped = escaped.replace(/\[Page\s*(\d+)(?:-(\d+))?\]/g, (match, p1, p2) => {
                         const pageNum = parseInt(p1, 10);
                         return `<a href="#" onclick="event.preventDefault(); openPdfViewer('${docBaseUrlEscaped}', ${pageNum}, '${highlightTermEscaped}')" class="cg-inline-citation">[Page ${p1}${p2 ? '-' + p2 : ''}]</a>`;
@@ -3520,7 +3575,7 @@
                                     box.appendChild(row);  // ← insert bubble NOW (not before)
                                     document.getElementById('typingIndicator').style.display = 'none';
                                     scrollToBottom(true);
-                                    
+
                                     // Stop background wake word during generation, start trigger listener
                                     stopWakeWord();
                                     streamVoiceRequested = false;
@@ -3632,12 +3687,20 @@
                                 pagesSpan.style.marginLeft = '4px';
 
                                 let pagesHtml = '(p. ';
-                                ref.pages.forEach((p, pIdx) => {
+                                const maxShow = 4;
+                                const showPages = ref.pages.slice(0, maxShow);
+                                const extraCount = ref.pages.length - maxShow;
+
+                                showPages.forEach((p, pIdx) => {
                                     pagesHtml += `<a href="${docBaseUrl}#page=${p}" onclick="event.preventDefault(); openPdfViewer('${docBaseUrlEscaped}', ${p}, '${highlightTermEscaped}')" class="cg-page-num-link">${p}</a>`;
-                                    if (pIdx < ref.pages.length - 1) {
+                                    if (pIdx < showPages.length - 1) {
                                         pagesHtml += ', ';
                                     }
                                 });
+                                if (extraCount > 0) {
+                                    const nextPg = ref.pages[maxShow];
+                                    pagesHtml += `, <a href="${docBaseUrl}#page=${nextPg}" onclick="event.preventDefault(); openPdfViewer('${docBaseUrlEscaped}', ${nextPg}, '${highlightTermEscaped}')" class="cg-page-num-link" title="Click to view page ${nextPg}">+${extraCount} more</a>`;
+                                }
                                 pagesHtml += ')';
                                 pagesSpan.innerHTML = pagesHtml;
                                 chip.appendChild(pagesSpan);
@@ -3718,12 +3781,12 @@
                         thumbUp.className = 'feedback-btn';
                         thumbUp.title = 'Thumbs Up';
                         thumbUp.textContent = '👍';
-                        thumbUp.onclick = function() { submitFeedback(logId, 'satisfied', this); };
+                        thumbUp.onclick = function () { submitFeedback(logId, 'satisfied', this); };
                         const thumbDown = document.createElement('button');
                         thumbDown.className = 'feedback-btn';
                         thumbDown.title = 'Thumbs Down';
                         thumbDown.textContent = '👎';
-                        thumbDown.onclick = function() { submitFeedback(logId, 'unsatisfied', this); };
+                        thumbDown.onclick = function () { submitFeedback(logId, 'unsatisfied', this); };
                         btnGroup.appendChild(thumbUp);
                         btnGroup.appendChild(thumbDown);
                     }
@@ -3769,7 +3832,7 @@
                 document.getElementById('langFooterText').style.fontStyle = 'normal';
                 document.getElementById('langFooterTime').textContent = '';
                 console.error(err);
-                
+
                 // Stop stream trigger and restart background hands-free listener on error
                 stopStreamTriggerListener();
                 initWakeWord();
@@ -3793,7 +3856,7 @@
                 gain.connect(ctx.destination);
                 osc.start();
                 osc.stop(ctx.currentTime + 0.5);
-            } catch(e) {
+            } catch (e) {
                 console.warn('Audio Context failed:', e);
             }
         }
@@ -3819,12 +3882,12 @@
                     for (let i = e.resultIndex; i < e.results.length; i++) {
                         const text = e.results[i][0].transcript.toLowerCase().trim();
                         console.log('[WakeWord] Heard:', text);
-                        const isTrigger = text.includes('assistant') || 
-                                          text.includes('asistant') || 
-                                          text.includes('assist') || 
-                                          text.includes('\u0905\u0938\u093f\u0938\u094d\u091f\u0947\u0902\u091f') || 
-                                          text.includes('\u0905\u0938\u093f\u0938\u094d\u091f\u0947\u0928\u094d\u091f') || 
-                                          text.includes('\u0938\u093f\u0938\u094d\u091f\u0947\u0902\u091f');
+                        const isTrigger = text.includes('assistant') ||
+                            text.includes('asistant') ||
+                            text.includes('assist') ||
+                            text.includes('\u0905\u0938\u093f\u0938\u094d\u091f\u0947\u0902\u091f') ||
+                            text.includes('\u0905\u0938\u093f\u0938\u094d\u091f\u0947\u0928\u094d\u091f') ||
+                            text.includes('\u0938\u093f\u0938\u094d\u091f\u0947\u0902\u091f');
                         if (isTrigger) {
                             console.log('[WakeWord] Triggered!');
                             wakeWordTriggeredMicOpen = true;
@@ -3889,7 +3952,7 @@
             const badge = document.getElementById('wakeWordStatus');
             if (badge) badge.style.display = 'none';
             if (wakeWordRecognizer) {
-                try { wakeWordRecognizer.stop(); } catch(e) {}
+                try { wakeWordRecognizer.stop(); } catch (e) { }
                 wakeWordRecognizer = null;
             }
         }
@@ -3926,20 +3989,20 @@
 
                 streamTriggerRecognizer.onerror = (ev) => {
                     if (streamTriggerActive) {
-                        try { streamTriggerRecognizer.start(); } catch(e) {}
+                        try { streamTriggerRecognizer.start(); } catch (e) { }
                     }
                 };
 
                 streamTriggerRecognizer.onend = () => {
                     if (streamTriggerActive && !streamVoiceRequested) {
-                        try { streamTriggerRecognizer.start(); } catch(e) {}
+                        try { streamTriggerRecognizer.start(); } catch (e) { }
                     }
                 };
 
                 streamTriggerActive = true;
                 streamTriggerRecognizer.start();
                 console.log('[StreamTrigger] Started listening for voice triggers...');
-            } catch(err) {
+            } catch (err) {
                 console.warn('Failed to start stream trigger recognizer:', err);
             }
         }
@@ -3947,7 +4010,7 @@
         function stopStreamTriggerListener() {
             streamTriggerActive = false;
             if (streamTriggerRecognizer) {
-                try { streamTriggerRecognizer.stop(); } catch(e) {}
+                try { streamTriggerRecognizer.stop(); } catch (e) { }
                 streamTriggerRecognizer = null;
             }
         }
@@ -3979,20 +4042,20 @@
 
                 ttsStopTriggerRecognizer.onerror = (ev) => {
                     if (ttsStopTriggerActive) {
-                        try { ttsStopTriggerRecognizer.start(); } catch(e) {}
+                        try { ttsStopTriggerRecognizer.start(); } catch (e) { }
                     }
                 };
 
                 ttsStopTriggerRecognizer.onend = () => {
                     if (ttsStopTriggerActive) {
-                        try { ttsStopTriggerRecognizer.start(); } catch(e) {}
+                        try { ttsStopTriggerRecognizer.start(); } catch (e) { }
                     }
                 };
 
                 ttsStopTriggerActive = true;
                 ttsStopTriggerRecognizer.start();
                 console.log('[TtsStopListener] Started listening for stop command...');
-            } catch(err) {
+            } catch (err) {
                 console.warn('Failed to start TTS stop listener:', err);
             }
         }
@@ -4000,7 +4063,7 @@
         function stopTtsStopListener() {
             ttsStopTriggerActive = false;
             if (ttsStopTriggerRecognizer) {
-                try { ttsStopTriggerRecognizer.stop(); } catch(e) {}
+                try { ttsStopTriggerRecognizer.stop(); } catch (e) { }
                 ttsStopTriggerRecognizer = null;
             }
         }
@@ -4114,8 +4177,8 @@
             const btn = document.getElementById('micBtn');
             if (btn) btn.classList.remove('active');
 
-            const confirmationText = lang.startsWith('hi') 
-                ? "हिंदी चुनी गई। मैं आपकी क्या मदद कर सकता हूँ?" 
+            const confirmationText = lang.startsWith('hi')
+                ? "हिंदी चुनी गई। मैं आपकी क्या मदद कर सकता हूँ?"
                 : "English selected. How can I help you?";
 
             // Display visual confirmation message in chat box
@@ -4148,7 +4211,7 @@
                 btn.classList.remove('active');
                 btn.title = 'Voice input (click to speak)';
                 if (micRecognition) micRecognition.stop();
-                
+
                 // Restart hands-free background listener
                 initWakeWord();
                 return;
@@ -4260,18 +4323,18 @@
         function handleStreamSpeakToken(token, lang) {
             if (!streamSpeakActive) return;
             streamSpeakTextBuffer += token;
-            
+
             // Split by sentence end punctuation
             const sentences = streamSpeakTextBuffer.split(/([.?!।\n]+)/);
             if (sentences.length > 2) {
                 let completed = [];
                 let i = 0;
                 while (i < sentences.length - 1) {
-                    completed.push(sentences[i] + (sentences[i+1] || ''));
+                    completed.push(sentences[i] + (sentences[i + 1] || ''));
                     i += 2;
                 }
                 streamSpeakTextBuffer = sentences[sentences.length - 1] || '';
-                
+
                 completed.forEach(s => {
                     let clean = ttsCleanText(s).trim();
                     if (clean) {
@@ -4297,7 +4360,7 @@
         function fetchTtsItem(item, langCode) {
             item.status = 'fetching';
             const ttsUrl = `${API.replace('/api/v1', '')}/api/v1/tts?lang=${langCode}&text=${encodeURIComponent(item.text)}`;
-            
+
             fetch(ttsUrl, { signal: item.abortController.signal })
                 .then(res => {
                     if (!res.ok) throw new Error(`TTS status: ${res.status}`);
@@ -4327,7 +4390,7 @@
 
         function playTtsQueue() {
             if (!ttsQueueActive) return;
-            
+
             if (ttsQueueIndex >= ttsQueue.length) {
                 if (streamSpeakActive) {
                     return;
@@ -4337,14 +4400,14 @@
             }
 
             const item = ttsQueue[ttsQueueIndex];
-            
+
             if (item.status === 'ready') {
                 item.status = 'playing';
                 ttsQueueActive = true;
                 ttsActive = true;
                 ttsUpdateUI(true);
                 startTtsStopListener();
-                
+
                 const audio = item.audio;
                 audio.play()
                     .then(() => {
@@ -4430,7 +4493,7 @@
                 gain.connect(ctx.destination);
                 osc.start();
                 osc.stop(ctx.currentTime + 0.35);
-            } catch(e) {}
+            } catch (e) { }
         }
 
         function stopVoice(isManual) {
@@ -4438,9 +4501,9 @@
                 followUpModeActive = false;
                 streamSpeakActive = false;
             }
-            
+
             ttsQueueActive = false;
-            
+
             ttsQueue.forEach(item => {
                 if (item.abortController) {
                     item.abortController.abort();
@@ -4449,17 +4512,17 @@
                     try {
                         item.audio.pause();
                         URL.revokeObjectURL(item.audio.src);
-                    } catch(e) {}
+                    } catch (e) { }
                 }
             });
             ttsQueue = [];
             ttsQueueIndex = 0;
 
             if (window.speechSynthesis) window.speechSynthesis.cancel();
-            
+
             // Stop the verbal stop listener
             stopTtsStopListener();
-            
+
             ttsUpdateUI(false);
 
             if (followUpModeActive) {

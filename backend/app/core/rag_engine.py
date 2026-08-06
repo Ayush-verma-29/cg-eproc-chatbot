@@ -355,12 +355,12 @@ class SarvamLLM:
                     return content.strip()
                 elif reasoning:
                     return reasoning.strip()
-            print(f"⚠️ [Sarvam API] HTTP Error {resp.status_code}: {resp.text} — falling back to local LLM")
+            print(f" [Sarvam API] HTTP Error {resp.status_code}: {resp.text}  falling back to local LLM")
             if self.fallback_llm:
                 return self.fallback_llm.invoke(prompt)
             return f"Error {resp.status_code}: {resp.text}"
         except Exception as e:
-            print(f"⚠️ [Sarvam API Connection Error]: {e} — falling back to local LLM")
+            print(f" [Sarvam API Connection Error]: {e}  falling back to local LLM")
             if self.fallback_llm:
                 return self.fallback_llm.invoke(prompt)
             return f"Exception: {e}"
@@ -403,14 +403,14 @@ class SarvamLLM:
                         continue
                 if got_tokens:
                     return
-            print(f"⚠️ [Sarvam API] HTTP Error {resp.status_code} or empty stream — falling back to local LLM")
+            print(f" [Sarvam API] HTTP Error {resp.status_code} or empty stream  falling back to local LLM")
             if self.fallback_llm:
                 for chunk in self.fallback_llm.stream(prompt):
                     yield chunk
             else:
                 yield "\n\n*(Note: Cloud AI service is currently unavailable. Please ensure internet connectivity or try again in a few moments.)*"
         except Exception as e:
-            print(f"⚠️ [Sarvam API Connection Error]: {e} — falling back to local LLM")
+            print(f" [Sarvam API Connection Error]: {e}  falling back to local LLM")
             if self.fallback_llm:
                 for chunk in self.fallback_llm.stream(prompt):
                     yield chunk
@@ -428,7 +428,7 @@ class RAGEngine:
         if self.is_initialized:
             return
         
-        print("🚀 Initializing RAG Engine...")
+        print("[Init] Initializing RAG Engine...")
         
         stats = self.vector_store_manager.get_collection_stats()
         print(f"   Vendor docs: {stats.get('vendor_documents', 0)} chunks")
@@ -499,7 +499,7 @@ class RAGEngine:
         ).bind(num_predict=40)
         
         self.is_initialized = True
-        print("✅ RAG Engine ready! (LLM will load on first query)\n")
+        print(" RAG Engine ready! (LLM will load on first query)\n")
 
     def infer_query_topics(self, query: str) -> List[str]:
         query_lower = query.lower()
@@ -759,7 +759,7 @@ class RAGEngine:
         ]
         for pat in forbidden_output_patterns:
             if re.search(pat, text, flags=re.IGNORECASE):
-                print(f"⚠️ Forbidden hostile/joke phrase detected in LLM output ({pat}) — replacing with neutral domain response.")
+                print(f" Forbidden hostile/joke phrase detected in LLM output ({pat})  replacing with neutral domain response.")
                 return (
                     "Please ask a question related to the Chhattisgarh e-Procurement Portal.\n"
                     "Example: *'How do I register as a vendor?'* or *'What is the EMD rate?'*"
@@ -1116,7 +1116,7 @@ class RAGEngine:
         ]
         for pat in forbidden_output_patterns:
             if re.search(pat, text, flags=re.IGNORECASE):
-                print(f"⚠️ Forbidden hostile/joke phrase detected in LLM output ({pat}) — replacing with neutral domain response.")
+                print(f" Forbidden hostile/joke phrase detected in LLM output ({pat})  replacing with neutral domain response.")
                 return (
                     "Please ask a question related to the Chhattisgarh e-Procurement Portal.\n"
                     "Example: *'How do I register as a vendor?'* or *'What is the EMD rate?'*"
@@ -1441,7 +1441,7 @@ Hinglish:"""
                     if q_similarity > 0.4:
                         ans_similarity = self.token_similarity(doc_text, disliked_ans)
                         if ans_similarity > 0.3:
-                            print(f"⚠️ Penalizing chunk from source '{source}' (score -50.0) due to similarity to thumbs-downed query response.")
+                            print(f" Penalizing chunk from source '{source}' (score -50.0) due to similarity to thumbs-downed query response.")
                             score -= 50.0
         except Exception as e:
             print(f"Error applying feedback penalties: {e}")
@@ -1505,7 +1505,7 @@ Hinglish:"""
             if not is_disposal_query:
                 disposal_terms = ["disposal of", "auction catalogue", "sale order", "accepted lots", "sta lots", "easp", "material value of the accepted", "material value for sta"]
                 if any(t in doc_lower for t in disposal_terms):
-                    print(f"⚠️ Penalizing disposal/auction chunk from source '{source}' (score -35.0) for general procurement EMD query.")
+                    print(f" Penalizing disposal/auction chunk from source '{source}' (score -35.0) for general procurement EMD query.")
                     score -= 35.0
                 
         # L1 / Price preference / 15%
@@ -1923,7 +1923,7 @@ Hinglish:"""
         # Intent classification for unified mode
         # In unified mode, always search both vendor and government databases for maximum coverage
         if role == "unified":
-            print("   ℹ️ Unified mode: searching both vendor and government databases")
+            print("    Unified mode: searching both vendor and government databases")
 
         # Always search both vendor and govt stores (Option D — unified mode)
         vendor_store = self.vector_store_manager.get_vendor_store()
@@ -2018,7 +2018,7 @@ Hinglish:"""
                 translated_hi = language_service.translate_to_hindi(query)
                 if translated_hi and translated_hi != query:
                     search_queries.append(translated_hi)
-                    print(f"   ℹ️ Added Hindi translation for cross-lingual search: {translated_hi}")
+                    print(f"    Added Hindi translation for cross-lingual search: {translated_hi}")
             except Exception as e:
                 print(f"Failed to translate search query to Hindi: {e}")
             
@@ -2259,7 +2259,7 @@ Hinglish:"""
             # Detect language of the query. If it's Hindi, translate it to English.
             if language_service.detect_language(query) == "hi":
                 q_eng = language_service.translate_to_english(query).strip().lower()
-                print(f"   ℹ️ Translated Hindi query to English for override matching: {q_eng}")
+                print(f"    Translated Hindi query to English for override matching: {q_eng}")
             else:
                 q_eng = q_clean
                 
@@ -2269,14 +2269,14 @@ Hinglish:"""
                 for qa in config.get("qa_overrides", []):
                     q_override = qa.get("query", "").strip().lower()
                     if q_override == q_clean or q_override == q_eng:
-                        print(f"🎯 Exact match in QA overrides for: '{q_override}'")
+                        print(f" Exact match in QA overrides for: '{q_override}'")
                         return qa.get("answer")
                     
             # Check hallucination corrections next
             for hc in config.get("hallucination_corrections", []):
                 q_hc = hc.get("query", "").strip().lower()
                 if q_hc == q_clean or q_hc == q_eng:
-                    print(f"🎯 Exact match in hallucination corrections for: '{q_hc}'")
+                    print(f" Exact match in hallucination corrections for: '{q_hc}'")
                     return hc.get("answer")
                     
             # 2. Fuzzy Similarity Matches (Jaccard similarity threshold 0.85)
@@ -2293,7 +2293,7 @@ Hinglish:"""
                         best_qa_match = qa.get("answer")
                         
                 if best_qa_score >= 0.65:
-                    print(f"🎯 Fuzzy match in QA overrides ({best_qa_score:.2f}) — returning canned response.")
+                    print(f" Fuzzy match in QA overrides ({best_qa_score:.2f})  returning canned response.")
                     return best_qa_match
                 
             best_hc_match = None
@@ -2307,7 +2307,7 @@ Hinglish:"""
                     best_hc_match = hc.get("answer")
                     
             if best_hc_score >= 0.65:
-                print(f"🎯 Fuzzy match in hallucination corrections ({best_hc_score:.2f}) — returning canned response.")
+                print(f" Fuzzy match in hallucination corrections ({best_hc_score:.2f})  returning canned response.")
                 return best_hc_match
                 
         except Exception as e:
@@ -2489,15 +2489,15 @@ Hinglish:"""
         
         detected_lang = language_service.detect_language(question)
         
-        print(f"❓ Original Question: {question[:80]}...")
-        print(f"👤 Role: {role} | 🌐 Language: {detected_lang}")
+        print(f" Original Question: {question[:80]}...")
+        print(f" Role: {role} |  Language: {detected_lang}")
         
         # --- Intent guard: short-circuit greetings / off-topic inputs ---
         intent_response = _check_greeting_or_assistant(question, detected_lang)
         if intent_response is None:
             intent_response = _check_off_topic(question, detected_lang)
         if intent_response is not None:
-            print("   💬 Greeting / off-topic detected — returning canned response.")
+            print("    Greeting / off-topic detected  returning canned response.")
             return {
                 "answer": intent_response,
                 "sources": [],
@@ -2510,7 +2510,7 @@ Hinglish:"""
         try:
             override_answer = self.get_override_answer(question, role)
             if override_answer:
-                print("   🎯 Custom Q&A override or correction matched — returning canned response.")
+                print("    Custom Q&A override or correction matched  returning canned response.")
                 sources_data = self.get_query_sources(question, role, detected_lang)
                 if detected_lang == "hi-Latn":
                     override_answer_hinglish = language_service.translate_to_hinglish(override_answer)
@@ -2551,7 +2551,7 @@ Hinglish:"""
             _t0 = time.time()
             if detected_lang in ["hi", "hi-Latn"]:
                 english_query = language_service.translate_to_english(question)
-                print(f"   📝 Translated ({detected_lang}): {english_query[:80]}...")
+                print(f"    Translated ({detected_lang}): {english_query[:80]}...")
             else:
                 english_query = question
             _timings["1_translate_query"] = time.time() - _t0
@@ -2562,9 +2562,9 @@ Hinglish:"""
             _timings["2_retrieve_chunks"] = time.time() - _t0
             
             max_score = max((c.get("score", 0.0) for c in chunks), default=0.0)
-            print(f"   ℹ️ Max vector relevance score: {max_score:.2f}")
+            print(f"    Max vector relevance score: {max_score:.2f}")
             if not chunks or max_score < 0.1:
-                print(f"⚠️ Vector score low ({max_score:.2f} < 0.1) or empty chunks — returning out-of-scope domain refusal.")
+                print(f" Vector score low ({max_score:.2f} < 0.1) or empty chunks  returning out-of-scope domain refusal.")
                 refusal_msg = (
                     "कृपया ई-प्रोक्योरमेंट से संबंधित कोई प्रश्न पूछें।\n"
                     "उदाहरण: *'वेंडर पंजीकरण कैसे करें?'* या *'EMD की दर क्या है?'*"
@@ -2776,11 +2776,11 @@ Key GFR Rules (cite exactly): Rule 144=buying principles; Rule 149=GeM portal; R
             # Check for GeM Budget & Catalog Feasibility Queries
             gem_budget_response = self.evaluate_gem_budget_query(english_query)
             if gem_budget_response:
-                print("   📊 [GeM Budget Engine] Returning GeM catalog breakdown & DFP sanction authority...")
+                print("    [GeM Budget Engine] Returning GeM catalog breakdown & DFP sanction authority...")
                 answer_raw = gem_budget_response
             elif is_threshold_query:
                 # ── Sarvam API (synchronous) — dedicated minimal table prompt ─────────
-                print("   🌐 [Sarvam] Routing threshold/table query to Sarvam API...")
+                print("    [Sarvam] Routing threshold/table query to Sarvam API...")
                 # Build clean CG context from admin_config QA overrides (avoids garbled PDF chunks)
                 _hc = config.get("hallucination_corrections", [])
                 clean_cg_lines = []
@@ -2832,12 +2832,12 @@ Key GFR Rules (cite exactly): Rule 144=buying principles; Rule 149=GeM portal; R
                     if _sarvam_resp.status_code == 200:
                         _sarvam_data = _sarvam_resp.json()
                         answer_raw = _sarvam_data["choices"][0]["message"]["content"].strip()
-                        print(f"   ✅ [Sarvam] Response received ({len(answer_raw)} chars)")
+                        print(f"    [Sarvam] Response received ({len(answer_raw)} chars)")
                     else:
-                        print(f"   ⚠️  [Sarvam] Error {_sarvam_resp.status_code} — falling back to local LLM")
+                        print(f"     [Sarvam] Error {_sarvam_resp.status_code}  falling back to local LLM")
                         answer_raw = self.llm.invoke(formatted_prompt).strip()
                 except Exception as _sarvam_err:
-                    print(f"   ⚠️  [Sarvam] Exception: {_sarvam_err} — falling back to local LLM")
+                    print(f"     [Sarvam] Exception: {_sarvam_err}  falling back to local LLM")
                     answer_raw = self.llm.invoke(formatted_prompt).strip()
                 # ─────────────────────────────────────────────────────────────────────
             else:
@@ -2848,11 +2848,11 @@ Key GFR Rules (cite exactly): Rule 144=buying principles; Rule 149=GeM portal; R
             # Step 7: Translate answer back to Hindi / Hinglish if requested or detected
             _t0 = time.time()
             if detected_lang == "hi-Latn":
-                print("   🌐 Translating LLM response to Hinglish (Roman script)...")
+                print("    Translating LLM response to Hinglish (Roman script)...")
                 answer_cleaned = self._clean_no_rule_noise(answer_raw)
                 final_answer = language_service.translate_to_hinglish(answer_cleaned)
             elif detected_lang == "hi":
-                print("   🌐 Translating English LLM response back to Hindi...")
+                print("    Translating English LLM response back to Hindi...")
                 answer_cleaned = self._clean_no_rule_noise(answer_raw)
                 final_answer = language_service.translate_to_hindi(answer_cleaned)
             else:
@@ -2867,7 +2867,7 @@ Key GFR Rules (cite exactly): Rule 144=buying principles; Rule 149=GeM portal; R
                     final_answer += f"\n\n**References:** {', '.join(unique_rules[:3])}"
             
             _timings["TOTAL"] = time.time() - _t_total
-            print("\n   ⏱️  Stage Timings (ask):")
+            print("\n     Stage Timings (ask):")
             for stage, secs in _timings.items():
                 bar = "█" * int(secs / _timings["TOTAL"] * 20) if _timings["TOTAL"] > 0 else ""
                 pct = secs / _timings["TOTAL"] * 100 if _timings["TOTAL"] > 0 else 0
@@ -2902,7 +2902,7 @@ Key GFR Rules (cite exactly): Rule 144=buying principles; Rule 149=GeM portal; R
             }
         
         except Exception as e:
-            print(f"❌ Error: {e}")
+            print(f" Error: {e}")
             return {
                 "answer": f"Error: {str(e)}",
                 "sources": [],
@@ -2977,10 +2977,10 @@ Rewrite this as a clear, self-contained search query (1 sentence, English only, 
             # Clean up: remove quotes, extra newlines
             rewritten = rewritten.strip('"\'').split('\n')[0].strip()
             if rewritten and len(rewritten) > 5:
-                print(f"   🔁 Query rewritten: '{question}' -> '{rewritten}'")
+                print(f"    Query rewritten: '{question}' -> '{rewritten}'")
                 return rewritten
         except Exception as e:
-            print(f"   ⚠️ Query rewrite failed: {e}")
+            print(f"    Query rewrite failed: {e}")
         
         return question
 
@@ -3000,13 +3000,13 @@ Rewrite this as a clear, self-contained search query (1 sentence, English only, 
             if "To provide the correct step-by-step procurement roadmap" in last_ans or "सही खरीद रोडमैप और दिशानिर्देश प्रदान करने के लिए" in last_ans:
                 prev_q = last_turn.get("question", "")
                 question = f"{prev_q} {question}"
-                print(f"🔄 Merged follow-up reply: '{question}'")
+                print(f" Merged follow-up reply: '{question}'")
                 is_follow_up_reply = True
         
         # --- Level 1 Intent Guard: short-circuit greetings / assistant wake words on raw question ---
         intent_response = None if is_follow_up_reply else _check_greeting_or_assistant(question, detected_lang)
         if intent_response is not None:
-            print("   💬 Greeting / assistant wake word detected — returning canned response (stream).")
+            print("    Greeting / assistant wake word detected  returning canned response (stream).")
             yield {
                 "type": "start",
                 "sources": [],
@@ -3019,14 +3019,14 @@ Rewrite this as a clear, self-contained search query (1 sentence, English only, 
             yield {"type": "done"}
             return
 
-        print(f"❓ Original Question (stream): {question[:80]}...")
-        print(f"👤 Role: {role} | 🌐 Language: {detected_lang}")
+        print(f" Original Question (stream): {question[:80]}...")
+        print(f" Role: {role} |  Language: {detected_lang}")
 
         # Check GeM Budget & Catalog Feasibility Queries
         self._last_scraping_triggered = False
         gem_budget_response = self.evaluate_gem_budget_query(question)
         if gem_budget_response:
-            print("   📊 [GeM Budget Engine] Returning GeM catalog breakdown & DFP sanction authority (stream)...")
+            print("    [GeM Budget Engine] Returning GeM catalog breakdown & DFP sanction authority (stream)...")
             yield {
                 "type": "start",
                 "sources": ["GeM Public Catalog", "CG Store Purchase Rules"],
@@ -3049,12 +3049,12 @@ Rewrite this as a clear, self-contained search query (1 sentence, English only, 
                 try:
                     final_gem_text = language_service.translate_to_hindi(gem_budget_response)
                 except Exception as e:
-                    print(f"⚠️ Hindi translation exception for GeM budget response: {e}")
+                    print(f" Hindi translation exception for GeM budget response: {e}")
             elif detected_lang == "hi-Latn":
                 try:
                     final_gem_text = language_service.translate_to_hinglish(gem_budget_response)
                 except Exception as e:
-                    print(f"⚠️ Hinglish translation exception for GeM budget response: {e}")
+                    print(f" Hinglish translation exception for GeM budget response: {e}")
 
             
             yield {"type": "token", "text": final_gem_text}
@@ -3068,7 +3068,7 @@ Rewrite this as a clear, self-contained search query (1 sentence, English only, 
         try:
             override_answer = self.get_override_answer(question, role)
             if override_answer:
-                print("   🎯 Custom Q&A override or correction matched — returning canned response (stream).")
+                print("    Custom Q&A override or correction matched  returning canned response (stream).")
                 sources_data = self.get_query_sources(question, role, detected_lang)
                 if detected_lang == "hi":
                     override_answer_hi = language_service.translate_to_hindi(override_answer)
@@ -3104,7 +3104,7 @@ Rewrite this as a clear, self-contained search query (1 sentence, English only, 
             _t0 = time.time()
             if detected_lang == "hi":
                 english_query = language_service.translate_to_english(question)
-                print(f"   📝 Translated: {english_query[:80]}...")
+                print(f"    Translated: {english_query[:80]}...")
             else:
                 english_query = question
             _timings["1_translate_query"] = time.time() - _t0
@@ -3112,7 +3112,7 @@ Rewrite this as a clear, self-contained search query (1 sentence, English only, 
             # Step 1b: Contextualize query using conversation history
             # If user asks a follow-up (short/vague), rewrite it into a self-contained search query
             _t0 = time.time()
-            print(f"   💬 Conversation history received: {conversation_history}")
+            print(f"    Conversation history received: {conversation_history}")
             if conversation_history:
                 contextualized_query = self._contextualize_query(english_query, conversation_history)
             else:
@@ -3149,7 +3149,7 @@ Rewrite this as a clear, self-contained search query (1 sentence, English only, 
             intent_response = None if (is_follow_up_reply or is_conversational_followup) else _check_off_topic(contextualized_query, detected_lang)
 
             if intent_response is not None:
-                print("   💬 Greeting / off-topic detected — returning canned response (stream).")
+                print("    Greeting / off-topic detected  returning canned response (stream).")
                 yield {"type": "start", "sources": [], "rule_citations": [], "detected_language": detected_lang, "role_used": role}
                 yield {"type": "token", "text": intent_response}
                 yield {"type": "done"}
@@ -3161,9 +3161,9 @@ Rewrite this as a clear, self-contained search query (1 sentence, English only, 
             _timings["2_retrieve_chunks"] = time.time() - _t0
             
             max_score = max((c.get("score", 0.0) for c in chunks), default=0.0)
-            print(f"   ℹ️ Max vector relevance score (stream): {max_score:.2f}")
+            print(f"    Max vector relevance score (stream): {max_score:.2f}")
             if not chunks or max_score < 0.1:
-                print(f"⚠️ Vector score low ({max_score:.2f} < 0.1) or empty chunks — returning out-of-scope domain refusal (stream).")
+                print(f" Vector score low ({max_score:.2f} < 0.1) or empty chunks  returning out-of-scope domain refusal (stream).")
                 no_info = (
                     "कृपया ई-प्रोक्योरमेंट से संबंधित कोई प्रश्न पूछें।\n"
                     "उदाहरण: *'वेंडर पंजीकरण कैसे करें?'* या *'EMD की दर क्या है?'*"
@@ -3430,7 +3430,7 @@ Key GFR Rules (cite exactly): Rule 144=buying principles; Rule 149=GeM portal; R
             accumulated_answer = ""
             _t0 = time.time()
 
-            if detected_lang == "hi":
+            if False and detected_lang == "hi":
                 # Hindi: Overlapped Pipelined Streaming (GPU generation + CPU translation)
                 sentence_queue = queue.Queue()
                 
@@ -3532,7 +3532,7 @@ Key GFR Rules (cite exactly): Rule 144=buying principles; Rule 149=GeM portal; R
                 prod_thread.join()
             elif is_threshold_query:
                 # ── Sarvam API Streaming — dedicated minimal table prompt ─────────────
-                print("   🌐 [Sarvam] Routing threshold/table query to Sarvam API (stream)...")
+                print("    [Sarvam] Routing threshold/table query to Sarvam API (stream)...")
                 # Build clean CG context from admin_config QA overrides (avoids garbled PDF chunks)
                 _hc = config.get("hallucination_corrections", [])
                 clean_cg_lines = []
@@ -3598,25 +3598,26 @@ Key GFR Rules (cite exactly): Rule 144=buying principles; Rule 149=GeM portal; R
                                 choices = _chunk_json.get("choices", [])
                                 if not choices:
                                     continue
-                                _tok = choices[0].get("delta", {}).get("content", "")
+                                _delta = choices[0].get("delta", {})
+                                _tok = _delta.get("content") or _delta.get("reasoning_content") or ""
                                 if _tok:
                                     accumulated_answer += _tok
                                     yield {"type": "token", "text": _tok}
                             except (json.JSONDecodeError, KeyError, IndexError):
                                 continue
-                        print(f"   ✅ [Sarvam] Stream complete ({len(accumulated_answer)} chars)")
+                        print(f"    [Sarvam] Stream complete ({len(accumulated_answer)} chars)")
                         if len(accumulated_answer) < 20:
-                            print("   ⚠️  [Sarvam] Stream returned empty/short output — falling back to local LLM stream")
+                            print("     [Sarvam] Stream returned empty/short output  falling back to local LLM stream")
                             for chunk in self.llm.stream(formatted_prompt):
                                 accumulated_answer += chunk
                                 yield {"type": "token", "text": chunk}
                     else:
-                        print(f"   ⚠️  [Sarvam] Error {_sarvam_resp.status_code} — falling back to local LLM stream")
+                        print(f"     [Sarvam] Error {_sarvam_resp.status_code}  falling back to local LLM stream")
                         for chunk in self.llm.stream(formatted_prompt):
                             accumulated_answer += chunk
                             yield {"type": "token", "text": chunk}
                 except Exception as _sarvam_err:
-                    print(f"   ⚠️  [Sarvam] Exception: {_sarvam_err} — falling back to local LLM stream")
+                    print(f"     [Sarvam] Exception: {_sarvam_err}  falling back to local LLM stream")
                     for chunk in self.llm.stream(formatted_prompt):
                         accumulated_answer += chunk
                         yield {"type": "token", "text": chunk}
@@ -3739,28 +3740,15 @@ Key GFR Rules (cite exactly): Rule 144=buying principles; Rule 149=GeM portal; R
                     else:
                         accumulated_answer = first_table_part
 
-            # After full stream: clean noise and translate based on detected language script
+            # After full stream: clean noise
             cleaned = self._clean_no_rule_noise(accumulated_answer)
-            if detected_lang == "hi":
-                try:
-                    cleaned = language_service.translate_to_hindi(cleaned)
-                except Exception as e:
-                    print(f"⚠️ Hindi post-stream translation exception: {e}")
-            elif detected_lang == "hi-Latn":
-                try:
-                    cleaned = language_service.translate_to_hinglish(cleaned)
-                except Exception as e:
-                    print(f"⚠️ Hinglish post-stream translation exception: {e}")
 
-
-            
-            # ALWAYS yield a replace event with the finalized answer at the end.
-            # This guarantees that the UI gets the final clean, spelling-corrected text.
-            yield {
-                "type": "replace",
-                "text": cleaned
-            }
-            accumulated_answer = cleaned
+            if cleaned and cleaned != accumulated_answer:
+                yield {
+                    "type": "replace",
+                    "text": cleaned
+                }
+                accumulated_answer = cleaned
 
             _timings["6_llm_stream+translate"] = time.time() - _t0
 
@@ -3789,7 +3777,7 @@ Key GFR Rules (cite exactly): Rule 144=buying principles; Rule 149=GeM portal; R
                     }
             
             _timings["TOTAL"] = time.time() - _t_total
-            print("\n   ⏱️  Stage Timings (ask_stream):")
+            print("\n     Stage Timings (ask_stream):")
             for stage, secs in _timings.items():
                 bar = "█" * int(secs / _timings["TOTAL"] * 20) if _timings["TOTAL"] > 0 else ""
                 pct = secs / _timings["TOTAL"] * 100 if _timings["TOTAL"] > 0 else 0
@@ -3800,7 +3788,7 @@ Key GFR Rules (cite exactly): Rule 144=buying principles; Rule 149=GeM portal; R
             }
             
         except Exception as e:
-            print(f"❌ Error in ask_stream: {e}")
+            print(f" Error in ask_stream: {e}")
             yield {
                 "type": "token",
                 "text": f"Error: {str(e)}"

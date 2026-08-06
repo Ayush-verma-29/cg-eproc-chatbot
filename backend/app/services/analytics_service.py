@@ -37,24 +37,50 @@ class AnalyticsService:
         except Exception as e:
             print(f"Error writing analytics logs: {e}")
 
-    def log_query(self, query: str, role: str, response_time_seconds: float, log_id: str = None, session_id: str = None, response_text: str = None) -> str:
+    def log_query(self, query: str, role: str, response_time_seconds: float, log_id: str = None, session_id: str = None, response_text: str = None, timing: dict = None, detected_lang: str = None, sources: list = None) -> str:
         """Log a new user query and return its unique ID"""
         if not log_id:
             log_id = str(uuid.uuid4())
+
+        # Strip chain-of-thought leaks from logged response
+        clean_response = response_text or ""
+        cot_markers = ["Analyze the User's Request", "Deconstruct the Input", "Constraints/Rules",
+                       "Putting it all together", "This is a bit clunky", "Alternative:", "Let me",
+                       "Let's try", "Self-Correction", "Draft 1", "Draft 2"]
+        if any(m in clean_response for m in cot_markers):
+            # Try extracting content after the last separator
+            for sep in ["Final output:", "Final Answer:", "Hinglish Translation:"]:
+                if sep in clean_response:
+                    clean_response = clean_response.split(sep)[-1].strip()
+                    break
+            else:
+                # Filter line-by-line
+                lines = [l for l in clean_response.splitlines() if not any(m in l for m in cot_markers)]
+                clean_response = "\n".join(lines).strip()
+
         new_entry = {
             "id": log_id,
             "session_id": session_id,
             "timestamp": datetime.now().isoformat(),
             "query": query,
-            "response": response_text,
+            "detected_language": detected_lang or "en",
+            "response": clean_response,
+            "sources": sources or [],
             "role": role,
             "response_time_seconds": round(response_time_seconds, 3),
-            "feedback": "neutral"  # neutral by default until rated
+            "stage_timing": timing or {},
+            "feedback": "neutral"
         }
         
         # Avoid logging the secret code itself
         if query.strip().upper() == "I WANT TO KNOW...":
             return log_id
+
+        # Print compact query log entry (stage timing is printed by engine.py)
+        total_s = round(response_time_seconds, 3)
+        src_count = len(sources or [])
+        lang = detected_lang or "en"
+        print(f"📝 LOG SAVED  | {total_s}s | lang={lang} | sources={src_count} | id={log_id[:8]}", flush=True)
 
         with self.lock:
             logs = self._read_logs()

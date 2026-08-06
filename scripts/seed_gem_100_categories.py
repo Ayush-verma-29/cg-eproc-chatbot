@@ -20,6 +20,11 @@ CATALOG = [
     ("laptop", "acer 1024 GB Storage Laptop Notebook", "acer", "TravelLite Series", 49000.0, "Resellers", "https://mkp.gem.gov.in/computers-high-end-laptop-notebook/search"),
     ("laptop", "hp 1024 GB Storage Laptop Notebook", "hp", "ProBook Series", 49999.0, "Resellers", "https://mkp.gem.gov.in/computers-high-end-laptop-notebook/search"),
     ("laptop", "hp 1024 GB Storage Laptop Notebook (50k Edition)", "hp", "ProBook 15", 50000.0, "Resellers", "https://mkp.gem.gov.in/computers-high-end-laptop-notebook/search"),
+    ("laptop", "HP Notebook 15 Laptop (Intel Core i5, 16GB, 512GB SSD)", "HP", "Notebook 15", 58000.0, "OEM", "https://mkp.gem.gov.in/search?q=laptop"),
+
+    # Pens
+    ("pen", "Lexi 5N Ballpoint Pen (Blue, Pack of 20)", "Lexi", "5N Ballpoint", 10.0, "OEM", "https://mkp.gem.gov.in/search?q=pen"),
+    ("pen", "Lexi Ballpoint Pen (Blue, Box of 10)", "Lexi", "Ballpoint", 5.0, "OEM", "https://mkp.gem.gov.in/search?q=pen"),
 
     # Desktop Computers
     ("desktop computer", "HP ProDesk 400 G9 MT (Core i3, 8GB, 512GB SSD)", "HP", "ProDesk 400 G9", 35000.0, "OEM", "https://mkp.gem.gov.in/computers-desktop-computer/search"),
@@ -308,6 +313,7 @@ CATALOG = [
     # ═══════════════════════════════════════════════════════════
 
     # Tractors
+    ("tractor", "POWERTRAC Euro 50 Tractor (50 HP, 4WD)", "POWERTRAC", "Euro 50", 680000.0, "OEM", "https://mkp.gem.gov.in/search?q=tractor"),
     ("tractor", "Mahindra JIVO 245 DI 4WD (24.5 HP, 2WD, Single Clutch)", "Mahindra", "JIVO 245 DI", 390000.0, "OEM", "https://mkp.gem.gov.in/search?q=tractor"),
     ("tractor", "Sonalika DI 35 Rx (35 HP, 2WD, 8F+2R Transmission)", "Sonalika", "DI 35 Rx", 540000.0, "OEM", "https://mkp.gem.gov.in/search?q=tractor"),
 

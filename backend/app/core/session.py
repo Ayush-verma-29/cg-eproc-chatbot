@@ -46,17 +46,17 @@ class SessionManager:
         return session["role"] if session else None
     
     def add_to_history(self, session_id: str, question: str, answer: str):
-        """Add conversation to history (keeps last 5 turns)"""
+        """Add conversation to history (keeps last 8 turns for rich follow-up context)"""
         if session_id in self.sessions:
             history = self.sessions[session_id]["history"]
             history.append({
                 "question": question,
-                "answer": answer[:1500],  # keep more context for follow-up understanding
+                "answer": answer[:3000],  # store more for follow-up reasoning
                 "timestamp": datetime.now().isoformat()
             })
-            # Keep only last 5 turns to prevent memory bloat
-            if len(history) > 5:
-                self.sessions[session_id]["history"] = history[-5:]
+            # Keep only last 8 turns
+            if len(history) > 8:
+                self.sessions[session_id]["history"] = history[-8:]
     
     def clear_session(self, session_id: str):
         """Clear a session"""

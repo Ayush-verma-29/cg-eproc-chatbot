@@ -11,7 +11,9 @@ from app.core.rag.prompts import (
 )
 from app.core.rag.utils import (
     clean_truncate, _clean_no_rule_noise, find_page_number_in_pdf,
-    extract_page_numbers, is_vendor_source, get_override_answer
+    extract_page_numbers, is_vendor_source, get_override_answer,
+    get_override_details, get_override_context_for_llm,
+    is_followup_meta_query, get_last_matched_override
 )
 from app.core.rag.engine import RAGEngine, get_rag_engine
 
@@ -31,4 +33,8 @@ __all__ = [
     "extract_page_numbers",
     "is_vendor_source",
     "get_override_answer",
+    "get_override_details",
+    "get_last_matched_override",
+    "get_override_context_for_llm",
+    "is_followup_meta_query",
 ]

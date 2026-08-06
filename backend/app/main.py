@@ -2,8 +2,8 @@
 import sys
 if sys.platform.startswith('win'):
     try:
-        sys.stdout.reconfigure(encoding='utf-8', errors='replace')
-        sys.stderr.reconfigure(encoding='utf-8', errors='replace')
+        sys.stdout.reconfigure(encoding='utf-8', errors='replace', line_buffering=True)
+        sys.stderr.reconfigure(encoding='utf-8', errors='replace', line_buffering=True)
     except Exception:
         pass
 
@@ -22,7 +22,7 @@ from datetime import datetime
 
 from fastapi.concurrency import run_in_threadpool
 
-from app.core.rag_engine import get_rag_engine
+from app.core.rag import get_rag_engine
 from app.core.config import settings
 from app.core.session import session_manager
 from app.services.analytics_service import analytics_service
@@ -76,6 +76,12 @@ async def add_no_cache_header(request, call_next):
 app.mount("/docs/govt", StaticFiles(directory=str(settings.GOVT_PDF_DIR)), name="govt_docs")
 app.mount("/docs/vendor", StaticFiles(directory=str(settings.VENDOR_PDF_DIR)), name="vendor_docs")
 app.mount("/static", StaticFiles(directory=str(settings.BASE_DIR / "frontend")), name="static")
+
+@app.get("/pdf.worker.min.js")
+async def get_pdf_worker():
+    """Fallback route for PDF.js worker script to prevent 404 fake worker errors"""
+    from fastapi.responses import RedirectResponse
+    return RedirectResponse(url="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.worker.min.js")
 
 # Request/Response Models
 class RoleRequest(BaseModel):
@@ -168,7 +174,7 @@ async def chat(request: ChatRequest):
             rag_engine = get_rag_engine()
 
             # Fetch last 3 conversation turns from session for context
-            conversation_history = session.get("history", [])[-3:]
+            conversation_history = session.get("history", [])[-5:]
 
             gen = rag_engine.ask_stream(
                 question=request.question,
@@ -178,6 +184,9 @@ async def chat(request: ChatRequest):
             )
             
             accumulated_answer = ""
+            pipeline_timing = {}
+            detected_language = "en"
+            source_files = []
             
             while True:
                 event = await run_in_threadpool(safe_next, gen)
@@ -185,17 +194,25 @@ async def chat(request: ChatRequest):
                     break
                 if event["type"] == "start":
                     event["log_id"] = log_id  # Inject log_id for frontend to send feedback later
+                    detected_language = event.get("detected_language", "en")
+                    source_files = event.get("sources", [])
                 elif event["type"] == "replace":
                     accumulated_answer = event["text"]
                 elif event["type"] == "token":
                     accumulated_answer += event["text"]
+                elif event["type"] == "done":
+                    pipeline_timing = event.get("timing", {})
                 yield f"data: {json.dumps(event)}\n\n"
             
             if accumulated_answer:
                 session_manager.add_to_history(request.session_id, request.question, accumulated_answer)
                 # Log the query and calculate elapsed time
                 elapsed_time = time.time() - start_time
-                await run_in_threadpool(analytics_service.log_query, request.question, role, elapsed_time, log_id, request.session_id, accumulated_answer)
+                await run_in_threadpool(
+                    analytics_service.log_query,
+                    request.question, role, elapsed_time, log_id, request.session_id, accumulated_answer,
+                    pipeline_timing, detected_language, source_files
+                )
                 
         except Exception as e:
             print(f"Error in event_generator: {e}")

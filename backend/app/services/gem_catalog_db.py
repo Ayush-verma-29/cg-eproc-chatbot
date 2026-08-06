@@ -26,7 +26,10 @@ _SEARCH_STOPWORDS = {
     "office", "system", "equipment", "with", "from", "have", "want", "type",
     "unit", "units", "item", "items", "product", "products", "good", "goods",
     "buy", "procure", "purchase", "need", "require", "budget", "cost", "price",
-    "lakh", "lakhs", "rupees", "the", "for", "and", "per", "any", "all"
+    "lakh", "lakhs", "rupees", "the", "for", "and", "per", "any", "all",
+    "hamare", "humare", "hum", "humein", "hamen", "naya", "naye", "nayi", "aapke",
+    "chahiye", "kaise", "kaha", "kahan", "start", "karna", "process", "shuru",
+    "shuruaat", "ko", "se", "par", "mein", "me", "batao", "kya", "hai", "hain"
 }
 
 # Known categories with direct GeM browse URLs (add more as needed)
@@ -229,10 +232,57 @@ class GeMCatalogDB:
             conn.commit()
 
     def detect_categories(self, query: str) -> List[str]:
-        """Detect product category keywords from query."""
+        """Detect product category keywords from query dynamically with canonical mapping."""
         q_lower = query.lower()
-        known_cats = ["laptop", "desktop", "table", "chair", "furniture", "printer", "copier", "projector", "cctv", "camera", "surveillance", "generator", "ac", "solar", "purifier"]
-        return [cat for cat in known_cats if cat in q_lower]
+        cats = []
+        
+        cat_map = {
+            "laptop": ["laptop", "laptops", "notebook"],
+            "desktop": ["desktop", "desktops", "computer"],
+            "chair": ["chair", "chairs", "revolving chair", "executive chair"],
+            "table": ["table", "tables", "executive table", "desk"],
+            "furniture": ["furniture"],
+            "printer": ["printer", "printers"],
+            "copier": ["copier", "copiers", "photocopier"],
+            "projector": ["projector", "projectors"],
+            "cctv": ["cctv", "camera", "surveillance"],
+            "generator": ["generator", "generators", "dg set", "silent generator"],
+            "ac": ["ac", "air conditioner"],
+            "solar": ["solar", "solar panel", "solar pump"],
+            "purifier": ["purifier", "water purifier"],
+            "tractor": ["tractor", "tractors"],
+            "pen": ["pen", "pens", "gel pen", "ball pen"],
+            "fan": ["fan", "fans", "exhaust fan"],
+            "light": ["light", "lights", "led", "led light"],
+            "vehicle": ["vehicle", "vehicles", "sedan", "suv"],
+            "crane": ["crane", "cranes"],
+            "machinery": ["machinery"]
+        }
+        
+        for base_cat, synonyms in cat_map.items():
+            for syn in synonyms:
+                if len(syn) <= 3:
+                    if re.search(rf'\b{re.escape(syn)}\b', q_lower):
+                        if base_cat not in cats:
+                            cats.append(base_cat)
+                        break
+                elif syn in q_lower:
+                    if base_cat not in cats:
+                        cats.append(base_cat)
+                    break
+
+        try:
+            from app.services.category_search import extract_product_noun
+            extracted = extract_product_noun(query, "")
+            if extracted and extracted not in _SEARCH_STOPWORDS and len(extracted) > 1 and len(extracted) < 30:
+                clean_extracted = re.sub(r'\b(so|what|is|procurement|process|buy|buying|purchase|want|to|i|a|an|the)\b', '', extracted, flags=re.I).strip()
+                clean_extracted = re.sub(r'\s+', ' ', clean_extracted)
+                if clean_extracted and clean_extracted not in cats and clean_extracted not in _SEARCH_STOPWORDS and len(clean_extracted) > 1:
+                    cats.append(clean_extracted)
+        except Exception:
+            pass
+
+        return cats
 
     def check_catalog_availability(self, category: str) -> Dict[str, Any]:
         """

@@ -368,6 +368,28 @@ class QdrantVectorStore:
         scored_docs.sort(key=lambda x: x[0], reverse=True)
         return [doc for _, doc in scored_docs]
 
+    def similarity_search_with_score(self, query: str, k: int = 4) -> List[tuple]:
+        query_vector = self.embedding_function.embed_query(query)
+        try:
+            search_result = self.client.query_points(
+                collection_name=self.collection_name,
+                query=query_vector,
+                limit=k
+            )
+            hits = search_result.points
+        except Exception as e:
+            print(f"Similarity search error: {e}")
+            hits = []
+        
+        results = []
+        for hit in hits:
+            payload = hit.payload or {}
+            content = payload.get("page_content", "")
+            metadata = payload.get("metadata", {})
+            score = hit.score or 0.0
+            results.append((Document(page_content=content, metadata=metadata), score))
+        return results
+
     def similarity_search(self, query: str, k: int = 4) -> List[Document]:
         query_vector = self.embedding_function.embed_query(query)
         # Retrieve more candidates (e.g. 15) to perform re-ranking

@@ -1,8 +1,19 @@
 import requests, json, time, sys, io, concurrent.futures
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
 
-START_URL = "http://127.0.0.1:8000/api/v1/start"
-CHAT_URL = "http://127.0.0.1:8000/api/v1/chat"
+BASE_PORT = 8001
+for test_port in [8001, 8000]:
+    try:
+        r = requests.post(f"http://127.0.0.1:{test_port}/api/v1/start", json={"role": "vendor"}, timeout=2)
+        if r.status_code == 200:
+            BASE_PORT = test_port
+            break
+    except Exception:
+        pass
+
+START_URL = f"http://127.0.0.1:{BASE_PORT}/api/v1/start"
+CHAT_URL = f"http://127.0.0.1:{BASE_PORT}/api/v1/chat"
+print(f"Targeting API on Port {BASE_PORT}: {START_URL}")
 
 # Comprehensive test battery across 30+ diverse queries
 TEST_SUITE = [

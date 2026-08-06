@@ -105,3 +105,46 @@ _DOMAIN_KEYWORDS = re.compile(
     r'fee|refund|forfeit|earnest|security|deposit',
     re.IGNORECASE | re.UNICODE
 )
+
+_CONVERSATIONAL_PATTERNS = re.compile(
+    r'\b('
+    r'thanks|thank you|okay|ok|got it|understood|noted|fine|great|awesome|'
+    r'tell me more|explain|explain again|check again|why|elaborate|clarify|'
+    r'step|procedure|process|rule|rules|emd|gem|tender|bid|l1|laptop|laptops|'
+    r'what about|how about|what else|is there|can you|details|more info'
+    r')\b',
+    re.IGNORECASE
+)
+
+ANSWER_START_MARKERS = [
+    "**Answer:**",
+    "**उत्तर:**",
+    "Answer:",
+    "उत्तर:",
+    "Based on the context provided",
+    "Based on the provided context",
+    "According to the context",
+    "According to the provided document",
+    "Here is the step-by-step",
+    "Here are the details",
+    "| Procurement Mode",
+    "| Procurement Method",
+    "1. ",
+    "- ",
+    "*"
+]
+
+DEFAULT_PROCUREMENT_THRESHOLDS = {
+    "direct_purchase_max": 50000,
+    "limited_tender_max": 300000,
+    "direct_purchase_rule": "Rule 3.1.1",
+    "limited_tender_rule": "Rule 4.3.2",
+    "open_tender_rule": "Rule 4.3.3"
+}
+
+DOCUMENT_ALIASES = {
+    "store_purchase_cg": "store purchase rule cg hindi.pdf",
+    "gfr_english": "FInal_GFR_upto_31_07_2024.pdf",
+    "gfr_hindi": "hindi_general_financial_rules_2017.pdf"
+}
+

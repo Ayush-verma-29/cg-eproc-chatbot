@@ -6,7 +6,10 @@ import queue
 import threading
 import requests
 import json
-from langchain_community.llms import Ollama
+try:
+    from langchain_ollama import OllamaLLM as Ollama
+except ImportError:
+    from langchain_community.llms import Ollama
 from typing import Optional, Dict, List
 from app.services.vector_store import VectorStoreManager
 from app.core.config import settings

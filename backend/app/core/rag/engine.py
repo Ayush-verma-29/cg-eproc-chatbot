@@ -13,7 +13,10 @@ import time
 import queue
 import threading
 from typing import Optional, Dict, List, Generator, Any
-from langchain_community.llms import Ollama
+try:
+    from langchain_ollama import OllamaLLM as Ollama
+except ImportError:
+    from langchain_community.llms import Ollama
 from app.services.vector_store import VectorStoreManager
 from app.core.config import settings
 from app.core.language import language_service

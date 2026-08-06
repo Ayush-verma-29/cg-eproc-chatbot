@@ -1,6 +1,9 @@
 # backend/app/core/rag/fallback/local_llm.py
 from typing import Generator, Optional
-from langchain_community.llms import Ollama
+try:
+    from langchain_ollama import OllamaLLM as Ollama
+except ImportError:
+    from langchain_community.llms import Ollama
 from app.core.config import settings
 
 class LocalOllamaFallback:

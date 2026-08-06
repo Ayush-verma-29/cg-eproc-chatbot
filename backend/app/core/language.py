@@ -198,7 +198,10 @@ class LanguageService:
         # Tier 3: Local Ollama Fallback (if Tier 1 and Tier 2 failed or for Latin Hinglish)
         if translated_text is None or translated_text == text:
             try:
-                from langchain_community.llms import Ollama
+                try:
+                    from langchain_ollama import OllamaLLM as Ollama
+                except ImportError:
+                    from langchain_community.llms import Ollama
                 from app.core.config import settings
                 # Always use the lightweight translation model for speed, not the full LLM
                 target_model = settings.TRANSLATION_MODEL
@@ -581,7 +584,10 @@ class LanguageService:
             config = {}
 
         try:
-            from langchain_community.llms import Ollama
+            try:
+                from langchain_ollama import OllamaLLM as Ollama
+            except ImportError:
+                from langchain_community.llms import Ollama
             from app.core.config import settings
 
             print(f"   [Translating response to Hinglish using model {settings.TRANSLATION_MODEL}...]")
@@ -655,7 +661,10 @@ class LanguageService:
 
         # Fallback to local Ollama LLM
         try:
-            from langchain_community.llms import Ollama
+            try:
+                from langchain_ollama import OllamaLLM as Ollama
+            except ImportError:
+                from langchain_community.llms import Ollama
             from app.core.config import settings
             local_translator = Ollama(
                 base_url=settings.OLLAMA_BASE_URL,
@@ -717,7 +726,10 @@ class LanguageService:
 
         # Fall back to local Ollama translation
         try:
-            from langchain_community.llms import Ollama
+            try:
+                from langchain_ollama import OllamaLLM as Ollama
+            except ImportError:
+                from langchain_community.llms import Ollama
             from app.core.config import settings
 
             print(f"   [Translating English response to Hindi using local model {settings.TRANSLATION_MODEL}...]")
@@ -1046,7 +1058,10 @@ class LanguageService:
 
         # Tier 2 Fallback: Local Ollama Model
         try:
-            from langchain_community.llms import Ollama
+            try:
+                from langchain_ollama import OllamaLLM as Ollama
+            except ImportError:
+                from langchain_community.llms import Ollama
             from app.core.config import settings
 
             print(f"   [Converting response to Hinglish using local model {settings.TRANSLATION_MODEL}...]")
@@ -1096,7 +1111,10 @@ class LanguageService:
         if not text or not text.strip() or not LanguageService.is_hindi(text):
             return text
         try:
-            from langchain_community.llms import Ollama
+            try:
+                from langchain_ollama import OllamaLLM as Ollama
+            except ImportError:
+                from langchain_community.llms import Ollama
             from app.core.config import settings
             local_translator = Ollama(
                 base_url=settings.OLLAMA_BASE_URL,
@@ -1212,7 +1230,10 @@ class LanguageService:
             return batch
 
         try:
-            from langchain_community.llms import Ollama
+            try:
+                from langchain_ollama import OllamaLLM as Ollama
+            except ImportError:
+                from langchain_community.llms import Ollama
             from app.core.config import settings
             local_translator = Ollama(
                 base_url=settings.OLLAMA_BASE_URL,

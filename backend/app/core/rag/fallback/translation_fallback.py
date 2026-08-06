@@ -1,6 +1,9 @@
 # backend/app/core/rag/fallback/translation_fallback.py
 from typing import Optional
-from langchain_community.llms import Ollama
+try:
+    from langchain_ollama import OllamaLLM as Ollama
+except ImportError:
+    from langchain_community.llms import Ollama
 from app.core.config import settings
 
 class LocalTranslationFallback:

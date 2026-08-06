@@ -8,7 +8,10 @@ import fitz  # PyMuPDF
 from PIL import Image
 
 from langchain.text_splitter import RecursiveCharacterTextSplitter
-from langchain.schema import Document
+try:
+    from langchain_core.documents import Document
+except ImportError:
+    from langchain.schema import Document
 
 from app.core.config import settings
 from app.services.ocr_service import ocr_service
@@ -103,7 +106,10 @@ class DocumentProcessor:
     
     def split_documents_semantically(self, documents: list) -> list:
         import re
-        from langchain.schema import Document
+        try:
+            from langchain_core.documents import Document
+        except ImportError:
+            from langchain.schema import Document
         from langchain.text_splitter import RecursiveCharacterTextSplitter
         
         final_chunks = []

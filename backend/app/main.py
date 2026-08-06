@@ -241,7 +241,10 @@ async def submit_feedback(request: FeedbackRequest):
             logs = await run_in_threadpool(analytics_service._read_logs)
             entry = next((e for e in logs if e.get("id") == request.log_id), None)
             if entry and entry.get("query") and entry.get("response"):
-                from langchain.schema import Document
+                try:
+                    from langchain_core.documents import Document
+                except ImportError:
+                    from langchain.schema import Document
                 doc = Document(
                     page_content=f"Question: {entry['query']}\nAnswer: {entry['response']}",
                     metadata={"source": "Learned satisfied Q&As", "topics": "learned,faq"}

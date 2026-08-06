@@ -5,8 +5,15 @@ import urllib.request
 import json
 import uuid
 from typing import List, Optional, Dict
-from langchain.schema import Document
-from langchain.embeddings.base import Embeddings
+try:
+    from langchain_core.documents import Document
+except ImportError:
+    from langchain.schema import Document
+
+try:
+    from langchain_core.embeddings import Embeddings
+except ImportError:
+    from langchain.embeddings.base import Embeddings
 from qdrant_client import QdrantClient
 from qdrant_client.http import models
 from app.core.config import settings

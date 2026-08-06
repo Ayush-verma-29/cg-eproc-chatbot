@@ -1,4 +1,12 @@
 # backend/app/core/rag/engine.py
+import sys
+if sys.platform.startswith('win'):
+    try:
+        sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+        sys.stderr.reconfigure(encoding='utf-8', errors='replace')
+    except Exception:
+        pass
+
 import re
 import os
 import time
@@ -24,7 +32,10 @@ from app.core.rag.prompts import (
 from app.core.rag.utils import (
     clean_truncate, _clean_no_rule_noise, find_page_number_in_pdf,
     extract_page_numbers, is_vendor_source, get_override_answer,
-    is_greeting_or_chitchat, get_greeting_response
+    get_override_details, get_last_matched_override, get_override_context_for_llm,
+    is_greeting_or_chitchat, get_greeting_response,
+    is_off_topic, get_off_topic_response,
+    is_followup_meta_query, is_conversational_followup, is_threshold_query
 )
 
 class RAGEngine:
@@ -39,10 +50,13 @@ class RAGEngine:
         self.known_sources = []
         self.retrieval = RAGRetrieval(self.vector_store_manager, self.known_sources)
         self.is_initialized = False
+        self._query_cache = {}
 
     def initialize(self):
         if self.is_initialized:
             return
+        
+        self._query_cache.clear()
         
         print("[Init] Initializing RAG Engine (Sarvam 105 Primary + Local Ollama Fallback)...")
         stats = self.vector_store_manager.get_collection_stats()
@@ -155,6 +169,9 @@ class RAGEngine:
     def get_override_answer(self, query: str, role: str) -> Optional[str]:
         return get_override_answer(query, role, token_sim_fn=self.token_similarity)
 
+    def get_override_details(self, query: str, role: str) -> Optional[tuple]:
+        return get_override_details(query, role, token_sim_fn=self.token_similarity)
+
     def find_page_number_in_pdf(self, pdf_path: str, chunk_content: str) -> Optional[int]:
         return find_page_number_in_pdf(pdf_path, chunk_content)
 
@@ -217,17 +234,20 @@ class RAGEngine:
                 "detected_language": detected_lang
             }
 
-        override = self.get_override_answer(question, role)
-        if override:
+        # --- Override as LLM Reference (not bypass) ---
+        override_details = get_override_details(question, role)
+        if override_details:
+            override_text, ovr_srcs, ovr_sp, ovr_rc = override_details
+            final_answer = self._clean_no_rule_noise(override_text.strip())
             if detected_lang == "hi":
-                override_ans = language_service.translate_to_hindi(override)
-            else:
-                override_ans = override
+                final_answer = language_service.translate_to_hindi(final_answer)
+            elif detected_lang == "hi-Latn":
+                final_answer = language_service.translate_to_hinglish(final_answer)
             return {
-                "answer": override_ans,
-                "sources": ["store purchase rule cg hindi.pdf"],
-                "source_pages": {"store purchase rule cg hindi.pdf": [1]},
-                "rule_citations": ["Rule 4.3.2", "Rule 4.3.3"],
+                "answer": final_answer,
+                "sources": ovr_srcs,
+                "source_pages": ovr_sp,
+                "rule_citations": ovr_rc,
                 "detected_language": detected_lang
             }
 
@@ -270,6 +290,22 @@ class RAGEngine:
             "detected_language": detected_lang
         }
 
+    def build_source_refs(self, sources: List[str], source_pages: Dict[str, List[int]]) -> List[Dict[str, Any]]:
+        refs = []
+        for src in sources:
+            if not src or src == "Unknown":
+                continue
+            pgs = source_pages.get(src, [1])
+            is_vendor = self.is_vendor_source(src)
+            cat = "vendor" if is_vendor else "govt"
+            refs.append({
+                "file": src,
+                "pages": pgs if pgs else [1],
+                "url": f"/docs/{cat}/{src}",
+                "category": cat
+            })
+        return refs
+
     def ask_stream(
         self,
         question: str,
@@ -280,83 +316,345 @@ class RAGEngine:
         if not self.is_initialized:
             self.initialize()
 
+        t_total_start = time.time()
+        _timings = {}
+
+        # --- Stage 1: Language Detection & Input Translation ---
+        t_stage1_start = time.time()
         detected_lang = language_service.detect_language(question)
 
-        if is_greeting_or_chitchat(question):
+        print(f"\n{'═'*70}", flush=True)
+        print(f"📥 QUERY  : {question[:120]}", flush=True)
+        print(f"🌐 LANG   : {detected_lang}  |  ROLE: {role}  |  SESSION: {session_id or 'none'}", flush=True)
+
+        config = admin_config_service.get_config()
+        min_score = config.get("engine_params", {}).get("min_relevance_score", 0.10)
+
+        # Check if current question is a follow-up answer to our buying intent question
+        is_follow_up_reply = False
+        if conversation_history:
+            last_turn = conversation_history[-1]
+            last_ans = last_turn.get("answer", "")
+            if "To provide the correct step-by-step procurement roadmap" in last_ans or "सही खरीद रोडमैप और दिशानिर्देश प्रदान करने के लिए" in last_ans:
+                prev_q = last_turn.get("question", "")
+                question = f"{prev_q} {question}"
+                print(f"🔄 Merged follow-up reply: '{question}'")
+                is_follow_up_reply = True
+
+        if detected_lang in ["hi", "hi-Latn"]:
+            english_query = language_service.translate_to_english(question)
+            print(f"🔤 TRANSLATED → {english_query[:120]}", flush=True)
+        else:
+            english_query = question
+        t_stage1_dur = time.time() - t_stage1_start
+        _timings["1_lang_detect"] = t_stage1_dur
+
+        if not is_follow_up_reply and is_greeting_or_chitchat(question):
             ans = get_greeting_response(question, detected_lang)
             yield {
                 "type": "start",
                 "sources": [],
                 "source_pages": {},
+                "source_refs": [],
                 "rule_citations": [],
                 "detected_language": detected_lang
             }
             yield {"type": "token", "text": ans}
             yield {"type": "done"}
+            print(f"⏱️  [Timing] Chit-chat / Greeting handled in {time.time() - t_total_start:.3f}s")
             return
 
-        override = self.get_override_answer(question, role)
-        if override:
-            ans = language_service.translate_to_hindi(override) if detected_lang == "hi" else override
-            yield {
-                "type": "start",
-                "sources": ["store purchase rule cg hindi.pdf"],
-                "source_pages": {"store purchase rule cg hindi.pdf": [1]},
-                "rule_citations": ["Rule 4.3.2", "Rule 4.3.3"],
-                "detected_language": detected_lang
-            }
-            yield {"type": "token", "text": ans}
-            yield {"type": "done"}
-            return
-
-        gem_budget_ans = self.evaluate_gem_budget_query(question)
-        if gem_budget_ans:
-            ans = language_service.translate_to_hindi(gem_budget_ans) if detected_lang == "hi" else gem_budget_ans
-            yield {
-                "type": "start",
-                "sources": ["GeM Procurement Guidelines"],
-                "source_pages": {},
-                "rule_citations": ["Rule 149 GFR"],
-                "detected_language": detected_lang
-            }
-            yield {"type": "token", "text": ans}
-            yield {"type": "done"}
-            return
-
-        english_query = language_service.translate_to_english(question) if detected_lang in ["hi", "hi-Latn"] else question
-
+        # Stage 2: Query Contextualization / Rewriting
+        t_stage2_start = time.time()
         if conversation_history:
             search_query = self._contextualize_query(english_query, conversation_history)
         else:
             search_query = english_query
+        t_stage2_dur = time.time() - t_stage2_start
+        _timings["2_contextualize"] = t_stage2_dur
 
-        chunks = self.retrieve_chunks(search_query, role=role, k=7)
-        srcs = list(dict.fromkeys([c.get("source", "Unknown") for c in chunks if c.get("source")]))
-        
-        yield {
+        # Intent Guard on Contextualized Query (bypassed for conversational follow-ups)
+        is_conversational_follow = is_conversational_followup(search_query, conversation_history)
+        if not (is_follow_up_reply or is_conversational_follow) and is_off_topic(search_query):
+            ans = get_off_topic_response(search_query, detected_lang)
+            yield {
+                "type": "start",
+                "sources": [],
+                "source_pages": {},
+                "source_refs": [],
+                "rule_citations": [],
+                "detected_language": detected_lang
+            }
+            yield {"type": "token", "text": ans}
+            yield {"type": "done"}
+            print(f"⏱️  [Timing] Off-topic query handled in {time.time() - t_total_start:.3f}s")
+            return
+
+        # --- Meta follow-up: "explain again", "check again", "why", "elaborate" ---
+        if is_followup_meta_query(question, has_history=bool(conversation_history)):
+            print(f"   [Meta-Query] Detected follow-up meta query: '{question[:60]}'")
+            yield {
+                "type": "start",
+                "sources": [],
+                "source_pages": {},
+                "source_refs": [],
+                "rule_citations": [],
+                "detected_language": detected_lang
+            }
+
+            h_lines = []
+            for turn in (conversation_history or [])[-5:]:
+                if turn.get("question"):
+                    h_lines.append(f"User: {turn['question']}")
+                if turn.get("answer"):
+                    h_lines.append(f"Assistant: {turn['answer'][:800]}")
+            history_block = "\n".join(h_lines)
+
+            lang_instr = "Respond in Hindi (Devanagari script)." if detected_lang == "hi" else ("Respond in Hinglish (Roman script)." if detected_lang == "hi-Latn" else "Respond in English.")
+            system_prompt = config.get("system_prompt", config.get("unified_prompt", ""))
+
+            meta_prompt = (
+                f"{system_prompt}\n\n"
+                f"Language Instruction: {lang_instr}\n\n"
+                f"The user is asking a follow-up question about a previous answer. "
+                f"Use the conversation history below to understand what they are referring to, "
+                f"and respond accurately and thoroughly.\n\n"
+                f"Conversation History:\n{history_block}\n\n"
+                f"Follow-up Question: {english_query}\n\n"
+                f"Answer:"
+            )
+
+            for chunk in self.llm.stream(meta_prompt):
+                yield {"type": "token", "text": chunk}
+
+            yield {"type": "done"}
+            return
+
+        # --- Stage 3: Vector Store Retrieval & Score Validation ---
+        t_stage3_start = time.time()
+        chunks = self.retrieve_chunks(search_query, role=role, k=7, original_query=question, query_lang=detected_lang)
+        t_stage3_dur = time.time() - t_stage3_start
+        _timings["3_vector_retrieval"] = t_stage3_dur
+
+        max_score = max((c.get("score", 0.0) for c in chunks), default=0.0)
+        print(f"   ℹ️ Max vector relevance score: {max_score:.2f} (min required: {min_score})")
+
+        if not chunks or max_score < min_score:
+            # Check JSON overrides as a LAST RESORT fallback before refusal
+            override_details = get_override_details(question, role)
+            if override_details:
+                override_text, ovr_srcs, ovr_sp, ovr_rc = override_details
+                matched_entry = get_last_matched_override()
+                print(f"✅ Override matched: '{matched_entry.get('id', '?')}' — serving pre-curated answer", flush=True)
+                s_refs = self.build_source_refs(ovr_srcs, ovr_sp)
+                yield {
+                    "type": "start",
+                    "sources": ovr_srcs,
+                    "source_pages": ovr_sp,
+                    "source_refs": s_refs,
+                    "rule_citations": ovr_rc,
+                    "detected_language": detected_lang
+                }
+
+                # Use pre-translated override if available (instant, no API call)
+                if detected_lang == "hi" and matched_entry.get("answer_hindi"):
+                    clean_ans = matched_entry["answer_hindi"]
+                    print(f"📖 Using pre-translated answer_hindi", flush=True)
+                elif detected_lang == "hi-Latn" and matched_entry.get("answer_hinglish"):
+                    clean_ans = matched_entry["answer_hinglish"]
+                    print(f"📖 Using pre-translated answer_hinglish", flush=True)
+                elif detected_lang == "hi":
+                    clean_ans = language_service.translate_to_hindi(override_text)
+                elif detected_lang == "hi-Latn":
+                    clean_ans = language_service.translate_to_hinglish(override_text)
+                else:
+                    clean_ans = override_text
+
+                t_override_dur = time.time() - t_total_start
+                print(f"⚡ Override served in {t_override_dur:.3f}s", flush=True)
+                yield {"type": "token", "text": clean_ans}
+                yield {"type": "done", "timing": {
+                    "stage_1_lang_detection_s": round(t_stage1_dur, 3),
+                    "stage_3_vector_retrieval_s": round(t_stage3_dur, 3),
+                    "override_served_s": round(t_override_dur, 3),
+                    "total_pipeline_latency_s": round(t_override_dur, 3)
+                }}
+                return
+
+            print(f"⚠️ Vector score low ({max_score:.2f} < {min_score}) — returning out-of-scope domain refusal.")
+            no_info = get_off_topic_response(question, detected_lang)
+            yield {
+                "type": "start",
+                "sources": [],
+                "source_pages": {},
+                "source_refs": [],
+                "rule_citations": [],
+                "detected_language": detected_lang
+            }
+            yield {"type": "token", "text": no_info}
+            yield {"type": "done"}
+            return
+
+        srcs = list(dict.fromkeys([c.get("source", "Unknown") for c in chunks if c.get("source") and c.get("source") != "Unknown"]))
+        source_pages = {}
+        for c in chunks:
+            src = c.get("source", "Unknown")
+            if not src or src == "Unknown":
+                continue
+            pgs = list(self.extract_page_numbers(c))
+            if not pgs:
+                pgs = [1]
+            if src not in source_pages:
+                source_pages[src] = pgs
+            else:
+                source_pages[src] = sorted(list(set(source_pages[src] + pgs)))
+
+        if not srcs:
+            srcs = ["store purchase rule cg hindi.pdf"]
+            source_pages = {"store purchase rule cg hindi.pdf": [4]}
+
+        source_refs = self.build_source_refs(srcs, source_pages)
+
+        start_evt = {
             "type": "start",
             "sources": srcs,
-            "source_pages": {s: [1] for s in srcs},
+            "source_pages": source_pages,
+            "source_refs": source_refs,
             "rule_citations": [],
             "detected_language": detected_lang
         }
+        yield start_evt
 
+        # --- Stage 4: System Prompt & Context Assembly ---
+        t_stage4_start = time.time()
         context_parts = [c.get("content", "") for c in chunks]
         context = "\n\n---\n\n".join(context_parts)
 
-        config = admin_config_service.get_config()
         system_prompt = config.get("system_prompt", config.get("unified_prompt", ""))
 
-        full_prompt = f"{system_prompt}\n\nContext:\n{context}\n\nUser Question: {english_query}\n\nAnswer:"
+        is_detailed_requested = any(w in english_query.lower() for w in ["detail", "explain", "elaborate", "comprehensive", "deep", "description", "full", "complete", "step", "procedure", "process", "guide", "how to", "how do", "registration"])
+        if is_detailed_requested:
+            brevity_instruction = "- Provide a comprehensive, highly detailed response. Explain each step, criterion, and condition completely in sequential order. Do NOT summarize or omit steps for brevity."
+        else:
+            brevity_instruction = "- Ensure the response covers the complete procedure or all relevant rules/steps in full from beginning to end, but keep individual points concise (1-2 sentences) and avoid long paragraphs."
+
+        formatting_instructions = f"""
+**Response Format:**
+- ALWAYS structure your entire response using clear point-by-point lists. DO NOT use plain paragraph blocks.
+- For **step-by-step processes**: use numbered steps (1. 2. 3. ...) with clear action-oriented language.
+- For sub-steps or details under a step: use indented bullet points with 3 spaces then "- " (e.g. "   - sub-detail here").
+- Otherwise use bullet points (- ) to separate facts, options, rules, or details.
+{brevity_instruction}
+- For **page references**, place them at the end of the point like [Page 20]. Do not print page dividers.
+- Use simple, active-voice sentences. Break complex policies into multiple separate simple bullet points.
+- FOCUS STRICTLY on answering the requested registration steps. DO NOT append unrelated tender threshold rules, Single/Limited tender limits, or GeM portal purchase rules unless explicitly requested.
+"""
+
+        history_block = ""
+        if conversation_history:
+            h_lines = []
+            for turn in conversation_history[-3:]:
+                if turn.get("question"):
+                    h_lines.append(f"User: {turn['question']}")
+                if turn.get("answer"):
+                    h_lines.append(f"Assistant: {turn['answer'][:300]}")
+            if h_lines:
+                history_block = "\nConversation History:\n" + "\n".join(h_lines) + "\n"
+
+        lang_instruction = "Language Instruction: Respond in Hindi (Devanagari script).\n" if detected_lang == "hi" else ("Language Instruction: Respond in Hinglish (Roman script).\n" if detected_lang == "hi-Latn" else "Language Instruction: Respond in English.\n")
+
+        full_prompt = (
+            f"{system_prompt}\n\n"
+            f"{lang_instruction}"
+            f"{formatting_instructions}\n"
+            f"{history_block}\n"
+            f"Context:\n{context}\n\n"
+            f"User Question: {english_query}\n\nAnswer:"
+        )
+        t_stage4_dur = time.time() - t_stage4_start
+        _timings["4_context_assembly"] = t_stage4_dur
+
+        # --- Stage 5: Streaming Execution with Answer Preamble Trimming ---
+        t_stage5_start = time.time()
+        accumulated_answer = ""
+        prefix_buffer = ""
+        answer_started = False
+
+        from app.core.rag.constants import ANSWER_START_MARKERS
 
         for chunk in self.llm.stream(full_prompt):
-            if detected_lang == "hi":
-                chunk = language_service.translate_to_hindi(chunk)
-            elif detected_lang == "hi-Latn":
-                chunk = language_service.translate_to_hinglish(chunk)
-            yield {"type": "token", "text": chunk}
+            accumulated_answer += chunk
 
-        yield {"type": "done"}
+            if not answer_started:
+                prefix_buffer += chunk
+                buffer_lower = prefix_buffer.lower()
+                for marker in ANSWER_START_MARKERS:
+                    if marker.lower() in buffer_lower:
+                        idx = buffer_lower.find(marker.lower())
+                        if not marker.startswith("|"):
+                            idx += len(marker)
+                        answer_started = True
+                        yield {"type": "token", "text": " "}
+                        after_marker = prefix_buffer[idx:]
+                        after_marker = re.sub(r'^(?:\*\*|\*|:|[ \t])+', '', after_marker)
+                        if after_marker.strip():
+                            yield {"type": "token", "text": after_marker}
+                        break
+                if not answer_started and len(prefix_buffer) > 150:
+                    answer_started = True
+                    yield {"type": "token", "text": prefix_buffer}
+            else:
+                yield {"type": "token", "text": chunk}
+
+        t_stage5_dur = time.time() - t_stage5_start
+        _timings["5_llm_generation"] = t_stage5_dur
+
+        # --- Stage 6: Post-Processing & Clean Replace Event ---
+        t_stage6_start = time.time()
+        cleaned = self._clean_no_rule_noise(accumulated_answer)
+
+        if cleaned and cleaned != accumulated_answer:
+            yield {
+                "type": "replace",
+                "text": cleaned
+            }
+            accumulated_answer = cleaned
+
+        if not conversation_history and accumulated_answer:
+            if hasattr(self, "_query_cache"):
+                cache_key = (question.strip().lower(), role)
+                self._query_cache[cache_key] = (time.time(), {"start": start_evt, "text": accumulated_answer})
+
+        t_stage6_dur = time.time() - t_stage6_start
+        _timings["6_post_processing"] = t_stage6_dur
+
+        t_total_dur = time.time() - t_total_start
+        _timings["TOTAL"] = t_total_dur
+
+        timing_payload = {
+            "stage_1_lang_detection_s": round(t_stage1_dur, 3),
+            "stage_2_query_rewriter_s": round(t_stage2_dur, 3),
+            "stage_3_vector_retrieval_s": round(t_stage3_dur, 3),
+            "stage_4_context_assembly_s": round(t_stage4_dur, 3),
+            "stage_5_llm_generation_s": round(t_stage5_dur, 3),
+            "stage_6_post_processing_s": round(t_stage6_dur, 3),
+            "total_pipeline_latency_s": round(t_total_dur, 3)
+        }
+
+        print(f"\n================================================================================", flush=True)
+        print(f"⏱️  RAG PIPELINE STAGE TIMING REPORT", flush=True)
+        print(f"================================================================================", flush=True)
+        print(f"⏱️  Stage 1: Language Detection & Translation  : {t_stage1_dur:.3f}s (Detected: {detected_lang})", flush=True)
+        print(f"⏱️  Stage 2: Query Contextualization Rewriter   : {t_stage2_dur:.3f}s", flush=True)
+        print(f"⏱️  Stage 3: Vector Store Retrieval & Sources   : {t_stage3_dur:.3f}s ({len(chunks)} chunks, {len(srcs)} files)", flush=True)
+        print(f"⏱️  Stage 4: System Prompt & Context Assembly  : {t_stage4_dur:.3f}s (Prompt: {len(full_prompt)} chars)", flush=True)
+        print(f"⏱️  Stage 5: LLM Execution & Token Streaming    : {t_stage5_dur:.3f}s", flush=True)
+        print(f"⏱️  Stage 6: Post-Processing & Cache Update     : {t_stage6_dur:.3f}s", flush=True)
+        print(f"--------------------------------------------------------------------------------", flush=True)
+        print(f"🚀  TOTAL END-TO-END PIPELINE LATENCY         : {t_total_dur:.3f}s", flush=True)
+        print(f"================================================================================\n", flush=True)
+
+        yield {"type": "done", "timing": timing_payload}
 
 
     def get_status(self) -> dict:

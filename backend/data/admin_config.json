@@ -1,0 +1,287 @@
+{
+  "deactivated_documents": [],
+  "blacklist_rules": [],
+  "engine_params": {
+    "k": 8,
+    "max_context_chars": 6000,
+    "temperature": 0.0,
+    "min_relevance_score": 5.0
+  },
+  "procurement_thresholds": {
+    "direct_purchase_max": 50000,
+    "limited_tender_max": 300000,
+    "direct_purchase_rule": "Rule 3.1.1",
+    "limited_tender_rule": "Rule 4.3.2",
+    "open_tender_rule": "Rule 4.3.3"
+  },
+  "domain_refusal_messages": {
+    "hi": "कृपया ई-प्रोक्योरमेंट से संबंधित कोई प्रश्न पूछें।\nउदाहरण: *'वेंडर पंजीकरण कैसे करें?'* या *'EMD की दर क्या है?'*",
+    "en": "Please ask a question related to the Chhattisgarh e-Procurement Portal.\nExample: *'How do I register as a vendor?'* or *'What is the EMD rate?'*"
+  },
+  "topic_boosts": {
+    "emd": 25,
+    "gfr": 20,
+    "gem": 15,
+    "cvc": 15,
+    "registration": 12,
+    "dsc": 10,
+    "bid_submission": 18,
+    "short_tender": 10,
+    "service_procurement": 12,
+    "msme": 15,
+    "faq": 8
+  },
+  "qa_overrides": [
+    {
+      "query": "Can standard office laptops be procured directly from GeM?",
+      "answer": "**GeM Procurement for Standard Office Laptops**\n\n- **Mandatory Portal:** Under **Rule 3.1.1** of the Chhattisgarh Store Purchase Rules, it is mandatory to purchase goods through the Government e-Marketplace (GeM) if they are available there.\n- **Direct Purchase Threshold:** If the total value of the laptops is up to **₹50,000**, they can be purchased directly from any available supplier on GeM.\n- **L1 Comparison:** For values between **₹50,000 and ₹10,00,000**, laptops must be procured by comparing at least 3 different manufacturers and selecting the L1 (lowest price) offer.\n- **Bidding/RA:** For values exceeding **₹10,00,000**, procurement must be done through online bidding or reverse auction on the GeM portal."
+    },
+    {
+      "query": "Can a government department purchase laptops directly from GeM without a tender?",
+      "answer": "**Direct GeM Purchase without Tender (Rule 149)**\n\nYes, government departments in India can procure laptops directly through the Government e-Marketplace (GeM) without a traditional tender using these GFR 149 tiered limits:\n- **Direct Purchase (Up to ₹50,000):** Direct purchase from any available seller on GeM without comparing quotes.\n- **L1 Comparison (₹50,000 to ₹10,00,000):** Direct purchase through L1 comparison of at least three different manufacturers/brands on the portal.\n- **Proprietary Article Certificate (PAC):** Single-brand laptop procurement is allowed on GeM only by uploading a PAC (Proprietary Article Certificate) signed by the competent authority."
+    },
+    {
+      "query": "Can a department purchase goods from another government department?",
+      "answer": "**Inter-Departmental Procurement (Rule 145)**\n\n- **Direct Procurement:** Yes, a government department can purchase goods directly from another government department, cooperative society, prison industry, handloom board, or government-approved manufacturing agency without inviting tenders.\n- **GFR 2017 Rule 145:** This direct procurement is permitted under GFR Rule 145. The price charged must be fair and reasonable, and a certificate of reasonability must be signed by the competent authority."
+    },
+    {
+      "query": "Emergency purchase rules for materials?",
+      "answer": "**Emergency Procurement Guidelines (Rule 162/166)**\n\n- **Simplified Procedure:** During emergency situations (like natural disasters, accidents, or urgent administrative needs), direct procurement of materials is permitted without traditional tenders.\n- **Rule 166 GFR 2017:** Under the single tender or emergency procurement rules, the department can purchase goods directly from a single source with simplified procedures to minimize delay.\n- **Certificate:** A certificate explaining the emergency and justification for direct purchase must be recorded and signed by the head of the department."
+    },
+    {
+      "query": "What are the rules for AMC of office computers?",
+      "answer": "**Non-Consulting Services & AMC Guidelines**\n\nAnnual Maintenance Contracts (AMC) for office computers fall under 'Non-Consulting Services'. The procurement thresholds are:\n- **Up to ₹2,50,000:** Direct procurement from a service provider without a tender.\n- **₹2,50,000 to ₹10,00,000:** Procurement via Local Purchase Committee (LPC) by obtaining quotes from at least three service providers.\n- **Above ₹10,00,000:** Mandatory procurement through Limited Tender or Open Tender."
+    },
+    {
+      "query": "Can we split a large purchase into smaller ones to avoid tender approvals?",
+      "answer": "**Prohibition on Splitting Purchases (Rule 157)**\n\n- **Strict Prohibition:** Splitting of purchases to bypass the financial limits of higher authorities or to avoid inviting tenders is strictly prohibited.\n- **Annual Aggregate Demand:** The department must estimate the total aggregate annual demand for an item and select the procurement method accordingly. Splitting a single requirement into multiple small orders is a violation of GFR 2017 and CVC guidelines."
+    },
+    {
+      "query": "How do I create a tender on the portal?",
+      "answer": "**Tender Creation Workflow for Department Operators**\n\nTo create a new tender on the CG e-Procurement Portal as a Department Operator / Creator:\n1. **Login:** Log in to the portal using your Operator credentials and ensure your Class-III DSC is mapped.\n2. **Tender Wizard:** Go to the dashboard and click **\"Create Tender\"**.\n3. **Tender Metadata:** Input Tender Reference Number, Title, Estimated cost (PAC), Tender Fee, and EMD amount.\n4. **Critical Dates:** Define the bid submission start date, closing deadline, and technical bid opening date.\n5. **Define Envelopes:** Set up the envelope system (e.g. 2-Packet system: Technical Envelope and Price BOQ Envelope).\n6. **Upload Files:** Upload the Notice Inviting Tender (NIT) PDF and BOQ Excel template.\n7. **Workflow Approval:** Select the designated Approver, enter Remarks, and click **\"Initiate\"** to forward it."
+    },
+    {
+      "query": "Department operator tender publish kaise kare?",
+      "answer": "**Maker-Checker Division of Roles for Tender Publication**\n\n- **Operator Restrictions:** A Department Operator (Creator) can only draft and create the tender parameters. They **cannot** publish the tender directly.\n- **Forwarding to Approver:** Once the Operator finishes creating the tender, they must digitally sign it and click **\"Forward to Publisher / Approver\"**.\n- **Publishing Steps:** The designated Department Publisher/Approver logs in, opens the tender under **\"Tenders for Approval\"**, reviews all files/dates, and clicks **\"Approve & Publish\"**, signing with their Class-III DSC token."
+    },
+    {
+      "query": "How does a department issue a corrigendum?",
+      "answer": "**Tender Corrigendum Issuance Workflow (Page 31 & 33)**\n\n1. **Operator Initiation:** Log in as Operator, select the published tender, and click **\"Create Corrigendum\"**.\n2. **Select Type:** Choose the corrigendum type (e.g., date extension or specification change).\n3. **Submit to Approver (Page 31):** Modify the fields, select the Approver, enter Remarks, and click **\"Initiate\"**.\n4. **Approver Publication (Page 33):** The Approver logs in, goes to **\"Corrigendum workflow approval\"**, reviews the corrigendum draft, and clicks **\"Publish\"** using their Class-III DSC token."
+    },
+    {
+      "query": "Tender ki last date extend karni hai. Kya process hai?",
+      "answer": "**Tender Due Date Extension Corrigendum**\n\nTo extend the bid submission deadline (last date) for a tender, you must issue a critical date change corrigendum:\n1. **Operator Action:** Log in as Operator, select the published tender, click **\"Create Corrigendum\"**, and select **\"Due Date Extension\"**.\n2. **Modify Dates:** Update the **Bid Submission Closing Date & Time** and the corresponding **Bid Opening Date & Time**.\n3. **Forward:** Select the Approver, enter the reason for extension in the remarks, and click **\"Initiate\"** (Page 31).\n4. **Publish:** The Approver opens the **\"Corrigendum workflow approval\"** (Page 33), signs with their Class-III DSC, and clicks **\"Publish\"** to update the portal countdown timer."
+    },
+    {
+      "query": "EMD refund process department operator kaise initiate kare?",
+      "answer": "**Online EMD Refund & Remittance Process (Page 1 & 2)**\n\n1. **For Unsuccessful Bidders (Page 1):**\n   - **Initiation:** The Operator/Tender Owner initiates the EMD refund process for unsuccessful bidders after Technical/Price evaluation is finalized.\n   - **Approval:** The file is forwarded to the Department Approver. Once approved, the system sends automated instructions to the bank to credit the EMD back to the bidders' accounts within **1 to 2 days**.\n2. **For the L1 Bidder (Page 2):**\n   - **Initiation:** Initiated by the Operator after the contract is approved.\n   - **Option 1 (Remit to Department):** Remit L1 EMD directly to the department's bank account (adjusted as security deposit).\n   - **Option 2 (Refund to Bidder):** Refund L1 EMD directly *only after* receiving their Performance Bank Guarantee (PBG)."
+    },
+    {
+      "query": "Department admin bid evaluation report kaise generate kare?",
+      "answer": "**Bid Evaluation Report Generation Workflow (Page 212)**\n\n1. **Complete Evaluations:** Ensure the Technical checklist and Price Comparative Statement are completed on the portal.\n2. **Access Dashboard:** Log in as Evaluator/Admin, select the tender, and go to the **\"Bid Evaluation Summary\"** tab.\n3. **Generate Draft:** Click **\"Generate Bid Evaluation Report\"** to compile technical qualification matrices and L1 ranking comparative statements.\n4. **DSC Signing:** Download the draft PDF report, have all evaluation committee members digitally sign it using their **Class-III DSC tokens**, and upload the signed PDF to the portal.\n5. **AOC:** Click **\"Submit for Award\"** to forward it to the competent authority for final Award of Contract."
+    },
+    {
+      "query": "What are the GFR 2017 tiered limits for direct laptop purchase from GeM without a traditional tender?",
+      "answer": "**Direct GeM Purchase without Tender (Rule 149)**\n\nYes, government departments in India can procure laptops directly through the Government e-Marketplace (GeM) without a traditional tender using these GFR 149 tiered limits:\n- **Direct Purchase (Up to ₹50,000):** Direct purchase from any available seller on GeM without comparing quotes.\n- **L1 Comparison (₹50,000 to ₹10,00,000):** Direct purchase through L1 comparison of at least three different manufacturers/brands on the portal.\n- **Proprietary Article Certificate (PAC):** Single-brand laptop procurement is allowed on GeM only by uploading a PAC (Proprietary Article Certificate) signed by the competent authority."
+    },
+    {
+      "query": "What is the emergency purchase procedure for materials under GFR Rule 162/166?",
+      "answer": "**Emergency Procurement Guidelines (Rule 162/166)**\n\n- **Simplified Procedure:** During emergency situations (like natural disasters, accidents, or urgent administrative needs), direct procurement of materials is permitted without traditional tenders.\n- **Rule 166 GFR 2017:** Under the single tender or emergency procurement rules, the department can purchase goods directly from a single source with simplified procedures to minimize delay.\n- **Certificate:** A certificate explaining the emergency and justification for direct purchase must be recorded and signed by the head of the department."
+    },
+    {
+      "query": "Is it permissible under CVC and GFR guidelines to split a single bulk purchase order into multiple smaller orders?",
+      "answer": "**Prohibition on Splitting Purchases (Rule 157)**\n\n- **Strict Prohibition:** Splitting of purchases to bypass the financial limits of higher authorities or to avoid inviting tenders is strictly prohibited.\n- **Annual Aggregate Demand:** The department must estimate the total aggregate annual demand for an item and select the procurement method accordingly. Splitting a single requirement into multiple small orders is a violation of GFR 2017 and CVC guidelines."
+    },
+    {
+      "query": "आपातकालीन परिस्थितियों में सामग्री की सीधी खरीद के लिए सीवीसी (CVC) और जीएफआर के क्या नियम हैं?",
+      "answer": "**आपातकालीन खरीद नियम (नियम 162/166)**\n\n- **सरलीकृत प्रक्रिया:** आपातकालीन स्थितियों (जैसे प्राकृतिक आपदाओं, दुर्घटनाओं, या तत्काल प्रशासनिक आवश्यकताओं) के दौरान, पारंपरिक निविदाओं के बिना सामग्री की सीधी खरीद की अनुमति है।\n- **जीएफआर 2017 का नियम 166:** एकल निविदा या आपातकालीन खरीद नियमों के तहत, विभाग देरी को कम करने के लिए सरलीकृत प्रक्रियाओं के साथ एकल स्रोत से सीधे सामान खरीद सकता है।\n- **प्रमाण पत्र:** सीधी खरीद के लिए आपातकाल और औचित्य को स्पष्ट करने वाला एक प्रमाण पत्र रिकॉर्ड किया जाना चाहिए और विभाग के प्रमुख द्वारा हस्ताक्षरित होना चाहिए।"
+    },
+    {
+      "query": "Emergency situation me direct purchase karne ke liye GFR me kya rule hai?",
+      "answer": "**Emergency Procurement Guidelines (Rule 162/166)**\n\n- **Emergency Procurement:** Emergency situations jaise natural calamities ya urgent administrative requirements me bina tender direct purchase permit hoti hai.\n- **Rule 166 GFR 2017:** Is rule ke under department single source se direct buy kar sakta hai delay minimize karne ke liye.\n- **Certificate:** Direct purchase ke liye head of department se emergency justification certificate sign karwana mandatory hota hai."
+    },
+    {
+      "query": "How do I configure my PC and setup browser/DSC settings for the CG e-procurement portal?",
+      "answer": "**PC Setup & Browser/DSC Configuration**\n\nTo configure your system for portal compatibility and map your Digital Signature Certificate (DSC), follow these setup steps:\n1. **Procure DSC:** Purchase a Class-II or Class-III DSC from an authorized Certifying Authority (CA) in India. (Foreign CAs are not compatible) [Page 4].\n2. **Foreign Vendor Documentation (If applicable):** Submit certified true copies of your Certificate of Incorporation/Partnership Deed, Income Tax Returns, passport photo, Visa/Passport copies, and a company authorization letter to the Indian Embassy for DSC procurement [Page 4, 5].\n3. **Java JRE Installation:** Install Java Runtime Environment (JRE) version **1.8.0_77** (both 32-bit and 64-bit). Ensure only one version of Java is installed. In the Control Panel, configure Java Security to **High** or **Very High** [Page 5].\n4. **Regional Settings:** Open Control Panel -> Region and Language Options -> Change format to **English (United States)** -> Click OK [Page 8, 10].\n5. **Browser Setup:** Open Microsoft Edge in Internet Explorer (IE) compatibility mode to access the login page [Page 6, 8].\n\n**Follow-up Questions:**\n- Are you registering as an Indian or a foreign supplier?\n- Do you need assistance downloading JRE 1.8.0_77?"
+    },
+    {
+      "query": "How can an existing supplier register or migrate on the new CG e-procurement portal?",
+      "answer": "**Existing Supplier Registration Guide**\n\nSuppliers who have a prior enrollment number can register on the new portal using the following steps:\n1. **Access Portal:** Visit [eproc.cgstate.gov.in](https://eproc.cgstate.gov.in) and click on **\"New User\"** under the Register tab [Page 11].\n2. **Verify Status:** Enter your valid PAN number, User ID, and existing Enrollment Number. Set the participation type to **\"Existing User\"** and press Enter [Page 11].\n3. **Details Entry:** If your credentials match, the portal will load your detailed entry page. Update your contact coordinates and profile data [Page 12].\n4. **Upload CRN:** Upload your Customer Reference Number (CRN) document, enter the captcha, and click **\"Save Next\"** [Page 13].\n5. **Select DSC:** Plug in your physical DSC token and map it on-screen [Page 13].\n6. **Accept Terms:** Click Confirmation, tick the checkboxes to accept the Terms & Conditions, and click **\"Accept\"** to generate your new Vendor Registration Number [Page 14, 15].\n\n**Follow-up Questions:**\n- What should I do if the portal says my enrollment number does not match?\n- How do I generate my CRN document for upload?"
+    },
+    {
+      "query": "What is the registration process for a new vendor starting on the CG e-procurement portal?",
+      "answer": "**New Vendor Registration Guide**\n\nFresh vendors without a prior enrollment number can register on the portal through these steps:\n1. **Access Portal:** Visit [eproc.cgstate.gov.in](https://eproc.cgstate.gov.in) and click on **\"New User\"** under Register [Page 17].\n2. **Verification:** Enter a valid PAN card number, select **\"New User\"**, and press Enter to continue (click OK on the system setup guide alert) [Page 18].\n3. **Details Entry:** Choose a Login Code and check its availability. Fill in details for Authorized Signatory, contact details, bank accounts, and partner info [Page 19].\n4. **Document Upload:** Upload your Customer Reference Number (CRN) document, enter the captcha, and click **\"Save Next\"** to validate your data [Page 19, 20].\n5. **Select DSC:** Connect your physical DSC (Class-II/III) USB token and select your certificate to map it [Page 21].\n6. **Accept Terms:** Click Confirmation, check the terms and conditions boxes, and click **\"Accept\"** to generate your unique **Vendor Registration Number** [Page 22, 23].\n\n**Follow-up Questions:**\n- What are the mandatory documents required for new registration?\n- Is there an initial fee to register as a basic portal user?"
+    },
+    {
+      "query": "how can i register as vendor?",
+      "answer": "**Vendor Registration Guide**\n**Step-by-step Registration Process for New Vendors**\n\n1. **Access Portal:** Visit the e-Procurement website at [eproc.cgstate.gov.in](https://eproc.cgstate.gov.in) and click on **\"New User\"** under the Register section [Page 17].\n2. **PAN Verification:** Enter your valid PAN card details, select **\"New User\"**, and press Enter to continue (click OK if prompted with a system setup guide alert) [Page 18].\n3. **Details Entry:** Enter a preferred Login Code and verify its availability. Fill in details including Authorized Signatory, contact details, bank accounts, and partner info [Page 19].\n4. **Document Upload:** Upload a scanned copy of your Customer Reference Number (CRN) document, enter the captcha, and click **\"Save Next\"** to validate [Page 19, 20].\n5. **DSC Mapping:** Plug in your physical Class-II or Class-III Digital Signature Certificate (DSC) USB token and select your certificate to map it to your profile [Page 21].\n6. **Terms Acceptance:** Read the terms and conditions, tick the checkboxes to confirm your acceptance, and click **\"Accept\"** [Page 22].\n7. **Finalization:** The portal will generate and display your unique **Vendor Registration Number** once registration is finalized [Page 23].\n\n**Registration and Portal Fees:**\n- **Portal Registration Fee:** Registering a basic vendor account on the e-Procurement portal itself is **free** (subject only to minor online payment gateway transaction charges if applicable).\n- **Unified Contractor Registration Fee (if registering as a contractor to bid for Works/PWD tenders):**\n  - **₹5,000** for Individuals, Hindu Undivided Families (HUF), NGOs, Consumer Associations, Co-operative Societies, or Trusts [Rule 4.5(i), Page 1].\n  - **₹20,000** for firms and companies with a turnover up to ₹1 Crore in the preceding financial year [Rule 4.5(ii), Page 1].\n  - **₹50,000** for other companies and large entities [Rule 4.5(iii), Page 1].\n  - *These contractor registration fees are **one-time** payments per registration validity period (there are no annual renewal fees charged by the portal).*\n- **Other Associated Costs:**\n  - Bidders must purchase a Class-II/III DSC token from authorized Indian Certifying Authorities (CAs) at their own cost (subject to renewal fees of the CA) [Page 4].\n  - A nominal **Tender Processing Fee** may be charged online for each specific tender bid submission [Page 13].\n\n*Note for Existing or PWD-Registered Suppliers:*\n- **Existing Suppliers:** Select **\"Existing User\"** and provide your PAN, User ID, and Enrollment Number to verify and complete registration [Page 11].\n- **PWD Suppliers:** Enter your registered PAN, and the portal will auto-populate your details from the PWD database to speed up registration [Page 25].\n\n**Follow-up Questions:**\n- Do you need help setting up the Edge browser or Java Runtime Environment (JRE) for DSC compatibility?\n- What documents are required for registering as a Partnership Firm or a Private Limited Company?"
+    },
+    {
+      "query": "How can a PWD-registered contractor register on the CG e-procurement portal?",
+      "answer": "**PWD-Registered Contractor Enrollment Guide**\n\nIf you are a contractor already registered with the PWD department, follow these steps to integrate your profile:\n1. **Access Portal:** Go to [eproc.cgstate.gov.in](https://eproc.cgstate.gov.in) and click on **\"New User\"** under the Register section [Page 24].\n2. **PAN Verification:** Enter your correct PWD-registered PAN card number and select New User [Page 25].\n3. **Data Pull:** The portal will automatically fetch your registration data from the PWD database. Verify the loaded details and complete the remaining fields [Page 25, 26].\n4. **Upload CRN:** Upload your Customer Reference Number (CRN) document and click **\"Save Next\"** [Page 27].\n5. **DSC Mapping:** Plug in your physical DSC USB token and select your certificate to map it [Page 27].\n6. **Accept Terms:** Accept the confirmation terms, tick the boxes, and click **\"Accept\"** to display your Vendor Registration Number [Page 28-30].\n\n**Follow-up Questions:**\n- What if my PWD details do not appear after entering my PAN?\n- How do I renew my mapped DSC on my PWD profile?"
+    },
+    {
+      "query": "What is the payment and final activation process after vendor registration is approved?",
+      "answer": "**Vendor Registration Payment & Activation Guide**\n\nOnce your registration profile is verified and approved, complete the payment and activation process using these steps:\n1. **Receive Intimation:** You will receive an official notification to pay the registration amount after profile approval [Page 31].\n2. **Log In:** Log in to [eproc.cgstate.gov.in](https://eproc.cgstate.gov.in) using your User ID and password [Page 31].\n3. **Confirm Payment:** Check the billing amount details, confirm the payment, and click **\"PAY\"** to redirect to the online payment gateway [Page 32].\n4. **Reset Password:** After successful payment, log in for the first time. The system will prompt you to change/reset your password for security [Page 33].\n\n*Once completed, your profile is activated, and you are ready to submit bids in live tenders.*\n\n**Follow-up Questions:**\n- Which online payment modes are accepted for the registration fee?\n- How long does it take for my account to activate post-payment?"
+    }
+  ],
+  "hallucination_corrections": [
+    {
+      "query": "What is GeM portal?",
+      "answer": "**Government e-Marketplace (GeM) Portal**\n\n- **Definition:** The Government e-Marketplace (GeM) is the mandatory online portal for procurement of common use goods and services by all Central and State Government departments, public sector undertakings (PSUs), and local bodies in India.\n- **Mandatory Use:** Under Rule 3.1.1 of the Chhattisgarh Store Purchase Rules and Rule 149 of GFR 2017, it is mandatory for government buyers to procure goods and services through GeM if they are available on the portal.\n- **Features:** It provides tools for direct purchase, L1 comparison, online bidding, and reverse auctions to ensure transparency and efficiency in public procurement."
+    },
+    {
+      "query": "What is the mandatory online platform for purchasing goods in Chhattisgarh, and what should a department do if it wishes to buy items outside this platform?",
+      "answer": "1. Mandatory Platform:\nThe Government e-Marketplace (GeM) portal is the mandatory platform. As per Rule 3.1.1 of the Chhattisgarh Store Purchase Rules, all government departments must procure goods, items, and services whose rates and specifications are available on GeM through the GeM website.\n\n2. Purchasing Outside GeM:\nIf a department wishes to procure items outside GeM, they must do so through the tender system under Rule 4 of the Chhattisgarh Store Purchase Rules, but only after obtaining written consent from the Finance Department through the concerned administrative department."
+    },
+    {
+      "query": "If a government department in Chhattisgarh needs to procure an item available on the GeM portal but wants to purchase it through a different method, what approval is required before proceeding?",
+      "answer": "As per Rule 3.1.1 of the Chhattisgarh Store Purchase Rules, written consent from the Finance Department (obtained through the concerned administrative department) is required before a department can procure GeM-available items through a different method."
+    },
+    {
+      "query": "What is the maximum value limit for purchasing a proprietary article in Chhattisgarh through a single tender without inviting competition?",
+      "answer": "As per Rule 4.3.1(a) of the Chhattisgarh Store Purchase Rules, the maximum limit for purchasing a proprietary article through a single tender without inviting competition is ₹50,000 (fifty thousand rupees) per year."
+    },
+    {
+      "query": "If the value of a proprietary item exceeds the prescribed single tender limit, what additional steps must the procuring department follow?",
+      "answer": "As per Rule 4.3.1(b) of the Chhattisgarh Store Purchase Rules, when the value exceeds ₹50,000, the department must follow these steps:\n1. Obtain a Proprietary Article Certificate (PAC) from the administrative department in the prescribed format (Parishisht-4).\n2. Publish a brief notice in newspapers and a detailed notice on the department website inviting objections.\n3. Provide a minimum of 30 days for other parties to raise objections.\n4. If objections are received, resolve them properly.\n5. Obtain rate justification from the proposed supplier.\n6. The Purchase Committee will review the rates and make recommendations.\n7. Obtain Competent authority approval before proceeding with the procurement."
+    },
+    {
+      "query": "For procurement in Chhattisgarh, within what monetary range is the \"Limited Tender\" method applicable?",
+      "answer": "As per Rule 4.3.2 of the Chhattisgarh Store Purchase Rules, the Limited Tender method is applicable for procurements where the estimated annual purchase amount is between ₹50,001 and ₹3,00,000 (fifty thousand one to three lakh rupees)."
+    },
+    {
+      "query": "Can the Limited Tender method be used for procurements exceeding ₹3,00,000? If yes, under what exceptional circumstances?",
+      "answer": "Under the Chhattisgarh Store Purchase Rules, the Limited Tender method is generally restricted to procurements up to ₹3,00,000. The rules do not explicitly specify exceptional circumstances for using Limited Tenders above ₹3,00,000. For procurements exceeding ₹3,00,000, the Open Tender method must be used as per Rule 4.3.3. (Note: Rule 4.14 allows for repeat purchase orders up to 25% of the original order quantity under certain conditions)."
+    },
+    {
+      "query": "What is the minimum estimated value of procurement that requires an open, advertised tender in Chhattisgarh?",
+      "answer": "As per Rule 4.3.3 of the Chhattisgarh Store Purchase Rules, the minimum estimated value of procurement that requires an open, advertised tender is ₹3,00,001 (three lakh one rupees) and above."
+    },
+    {
+      "query": "For an open tender valued between ₹3,00,001 and ₹5,00,000, what newspaper publicity is required?",
+      "answer": "As per Rule 4.3.3(1) of the Chhattisgarh Store Purchase Rules, for open tenders valued between ₹3,00,001 and ₹5,00,000, publicity must be done in one widely circulated local newspaper (स्थानीय स्तर के बहुप्रचारित एक समाचार पत्र में) at the local level."
+    },
+    {
+      "query": "What percentage of the estimated purchase value must a bidder submit as EMD in Chhattisgarh?",
+      "answer": "As per Rule 4.7(अ) of the Chhattisgarh Store Purchase Rules, the Earnest Money Deposit (EMD) must be 1% (one percent) of the estimated purchase value."
+    },
+    {
+      "query": "Under what conditions can a bidder be exempted from submitting Earnest Money Deposit (EMD) in Chhattisgarh?",
+      "answer": "As per Rule 4.7(ब) of the Chhattisgarh Store Purchase Rules, a bidder can be exempted from submitting EMD under the following conditions:\n1. Local Small Scale Industries (SSIs) registered with the Industries Department of Chhattisgarh for the items they are registered to manufacture.\n2. Central Government or State Government undertakings (PSUs) or cooperative institutions registered under the Cooperative Societies Act, for the goods they are registered to manufacture or sell.\n3. Any other specific category of institutions exempted by the State Government under separate orders."
+    },
+    {
+      "query": "Under the Chhattisgarh Store Purchase Rules, for what value range must a procurement be advertised in at least two state-level widely circulated newspapers?",
+      "answer": "As per Rule 4.3.3(2) of the Chhattisgarh Store Purchase Rules, for procurements valued between ₹5,00,001 and ₹10,00,000, tender notifications must be advertised in at least two state-level widely circulated newspapers."
+    },
+    {
+      "query": "What are the rules for purchase above 5 lakhs?",
+      "answer": "Under the Chhattisgarh Store Purchase Rules 2002 [Govt Rules], procurement above ₹5 Lakhs must follow these rules:\\n\\n1. Mandatory Open Tender Method:\\n- For any procurement exceeding ₹3,00,000, the Open Tender Method (खुली निविदा पद्धति) must be adopted. [Rule 4.3.3]\\n\\n2. Newspaper Publicity Requirements:\\n- Value between ₹5,00,001 and ₹10,00,000: Must be advertised in two widely circulated state-level newspapers (प्रदेश स्तरीय बहुप्रचारित दो समाचार पत्रों में). [Rule 4.3.3(2), Page 8]\\n- Value between ₹10,00,001 and ₹20,00,000: Must be advertised in two state-level widely circulated newspapers and one national-level newspaper. [Rule 4.3.3(3), Page 8]\\n- Value exceeding ₹20,00,000: Must be advertised in two state-level widely circulated newspapers and two national-level newspapers. [Rule 4.3.3(4), Page 8]\\n\\n3. E-Procurement:\\n- The process of inviting tenders under the open tender system can be conducted through the internet (e-procurement portal). [Rule 4.3.3]\\n\\n4. GeM Portal Bidding & Timeline Rules:\\n- If procurement is done via the Government e-Marketplace (GeM) portal:\\n  - A Provisional Receipt Certificate (PRC) must be issued to the seller within 48 hours of goods receipt.\\n  - A Consignee Receipt Acceptance Certificate (CRAC) must be issued within 10 days from the issuance of the PRC.\\n  - Payment must be processed by the buyer within 10 days from the issuance of the CRAC. [Rule 4.3.3(c), Page 8]"
+    },
+    {
+      "query": "Can standard office laptops be procured directly from GeM?",
+      "answer": "**GeM Procurement for Standard Office Laptops**\n\n- **Mandatory Portal:** Under **Rule 3.1.1** of the Chhattisgarh Store Purchase Rules, it is mandatory to purchase goods through the Government e-Marketplace (GeM) if they are available there.\n- **Direct Purchase Threshold:** If the total value of the laptops is up to **₹50,000**, they can be purchased directly from any available supplier on GeM.\n- **L1 Comparison:** For values between **₹50,000 and ₹10,00,000**, laptops must be procured by comparing at least 3 different manufacturers and selecting the L1 (lowest price) offer.\n- **Bidding/RA:** For values exceeding **₹10,00,000**, procurement must be done through online bidding or reverse auction on the GeM portal."
+    },
+    {
+      "query": "Can a government department purchase laptops directly from GeM without a tender?",
+      "answer": "**Direct GeM Purchase without Tender (Rule 149)**\n\nYes, government departments in India can procure laptops directly through the Government e-Marketplace (GeM) without a traditional tender using these GFR 149 tiered limits:\n- **Direct Purchase (Up to ₹50,000):** Direct purchase from any available seller on GeM without comparing quotes.\n- **L1 Comparison (₹50,000 to ₹10,00,000):** Direct purchase through L1 comparison of at least three different manufacturers/brands on the portal.\n- **Proprietary Article Certificate (PAC):** Single-brand laptop procurement is allowed on GeM only by uploading a PAC (Proprietary Article Certificate) signed by the competent authority."
+    },
+    {
+      "query": "Can a department purchase goods from another government department?",
+      "answer": "**Inter-Departmental Procurement (Rule 145)**\n\n- **Direct Procurement:** Yes, a government department can purchase goods directly from another government department, cooperative society, prison industry, handloom board, or government-approved manufacturing agency without inviting tenders.\n- **GFR 2017 Rule 145:** This direct procurement is permitted under GFR Rule 145. The price charged must be fair and reasonable, and a certificate of reasonability must be signed by the competent authority."
+    },
+    {
+      "query": "Emergency purchase rules for materials?",
+      "answer": "**Emergency Procurement Guidelines (Rule 162/166)**\n\n- **Simplified Procedure:** During emergency situations (like natural disasters, accidents, or urgent administrative needs), direct procurement of materials is permitted without traditional tenders.\n- **Rule 166 GFR 2017:** Under the single tender or emergency procurement rules, the department can purchase goods directly from a single source with simplified procedures to minimize delay.\n- **Certificate:** A certificate explaining the emergency and justification for direct purchase must be recorded and signed by the head of the department."
+    },
+    {
+      "query": "What are the rules for AMC of office computers?",
+      "answer": "**Non-Consulting Services & AMC Guidelines**\n\nAnnual Maintenance Contracts (AMC) for office computers fall under 'Non-Consulting Services'. The procurement thresholds are:\n- **Up to ₹2,50,000:** Direct procurement from a service provider without a tender.\n- **₹2,50,000 to ₹10,00,000:** Procurement via Local Purchase Committee (LPC) by obtaining quotes from at least three service providers.\n- **Above ₹10,00,000:** Mandatory procurement through Limited Tender or Open Tender."
+    },
+    {
+      "query": "Can we split a large purchase into smaller ones to avoid tender approvals?",
+      "answer": "**Prohibition on Splitting Purchases (Rule 157)**\n\n- **Strict Prohibition:** Splitting of purchases to bypass the financial limits of higher authorities or to avoid inviting tenders is strictly prohibited.\n- **Annual Aggregate Demand:** The department must estimate the total aggregate annual demand for an item and select the procurement method accordingly. Splitting a single requirement into multiple small orders is a violation of GFR 2017 and CVC guidelines."
+    },
+    {
+      "query": "How do I create a tender on the portal?",
+      "answer": "**Tender Creation Workflow for Department Operators**\n\nTo create a new tender on the CG e-Procurement Portal as a Department Operator / Creator:\n1. **Login:** Log in to the portal using your Operator credentials and ensure your Class-III DSC is mapped.\n2. **Tender Wizard:** Go to the dashboard and click **\"Create Tender\"**.\n3. **Tender Metadata:** Input Tender Reference Number, Title, Estimated cost (PAC), Tender Fee, and EMD amount.\n4. **Critical Dates:** Define the bid submission start date, closing deadline, and technical bid opening date.\n5. **Define Envelopes:** Set up the envelope system (e.g. 2-Packet system: Technical Envelope and Price BOQ Envelope).\n6. **Upload Files:** Upload the Notice Inviting Tender (NIT) PDF and BOQ Excel template.\n7. **Workflow Approval:** Select the designated Approver, enter Remarks, and click **\"Initiate\"** to forward it."
+    },
+    {
+      "query": "Department operator tender publish kaise kare?",
+      "answer": "**Maker-Checker Division of Roles for Tender Publication**\n\n- **Operator Restrictions:** A Department Operator (Creator) can only draft and create the tender parameters. They **cannot** publish the tender directly.\n- **Forwarding to Approver:** Once the Operator finishes creating the tender, they must digitally sign it and click **\"Forward to Publisher / Approver\"**.\n- **Publishing Steps:** The designated Department Publisher/Approver logs in, opens the tender under **\"Tenders for Approval\"**, reviews all files/dates, and clicks **\"Approve & Publish\"**, signing with their Class-III DSC token."
+    },
+    {
+      "query": "How does a department issue a corrigendum?",
+      "answer": "**Tender Corrigendum Issuance Workflow (Page 31 & 33)**\n\n1. **Operator Initiation:** Log in as Operator, select the published tender, and click **\"Create Corrigendum\"**.\n2. **Select Type:** Choose the corrigendum type (e.g., date extension or specification change).\n3. **Submit to Approver (Page 31):** Modify the fields, select the Approver, enter Remarks, and click **\"Initiate\"**.\n4. **Approver Publication (Page 33):** The Approver logs in, goes to **\"Corrigendum workflow approval\"**, reviews the corrigendum draft, and clicks **\"Publish\"** using their Class-III DSC token."
+    },
+    {
+      "query": "Tender ki last date extend karni hai. Kya process hai?",
+      "answer": "**Tender Due Date Extension Corrigendum**\n\nTo extend the bid submission deadline (last date) for a tender, you must issue a critical date change corrigendum:\n1. **Operator Action:** Log in as Operator, select the published tender, click **\"Create Corrigendum\"**, and select **\"Due Date Extension\"**.\n2. **Modify Dates:** Update the **Bid Submission Closing Date & Time** and the corresponding **Bid Opening Date & Time**.\n3. **Forward:** Select the Approver, enter the reason for extension in the remarks, and click **\"Initiate\"** (Page 31).\n4. **Publish:** The Approver opens the **\"Corrigendum workflow approval\"** (Page 33), signs with their Class-III DSC, and clicks **\"Publish\"** to update the portal countdown timer."
+    },
+    {
+      "query": "EMD refund process department operator kaise initiate kare?",
+      "answer": "**Online EMD Refund & Remittance Process (Page 1 & 2)**\n\n1. **For Unsuccessful Bidders (Page 1):**\n   - **Initiation:** The Operator/Tender Owner initiates the EMD refund process for unsuccessful bidders after Technical/Price evaluation is finalized.\n   - **Approval:** The file is forwarded to the Department Approver. Once approved, the system sends automated instructions to the bank to credit the EMD back to the bidders' accounts within **1 to 2 days**.\n2. **For the L1 Bidder (Page 2):**\n   - **Initiation:** Initiated by the Operator after the contract is approved.\n   - **Option 1 (Remit to Department):** Remit L1 EMD directly to the department's bank account (adjusted as security deposit).\n   - **Option 2 (Refund to Bidder):** Refund L1 EMD directly *only after* receiving their Performance Bank Guarantee (PBG)."
+    },
+    {
+      "query": "Department admin bid evaluation report kaise generate kare?",
+      "answer": "**Bid Evaluation Report Generation Workflow (Page 212)**\n\n1. **Complete Evaluations:** Ensure the Technical checklist and Price Comparative Statement are completed on the portal.\n2. **Access Dashboard:** Log in as Evaluator/Admin, select the tender, and go to the **\"Bid Evaluation Summary\"** tab.\n3. **Generate Draft:** Click **\"Generate Bid Evaluation Report\"** to compile technical qualification matrices and L1 ranking comparative statements.\n4. **DSC Signing:** Download the draft PDF report, have all evaluation committee members digitally sign it using their **Class-III DSC tokens**, and upload the signed PDF to the portal.\n5. **AOC:** Click **\"Submit for Award\"** to forward it to the competent authority for final Award of Contract."
+    },
+    {
+      "query": "What are the GFR 2017 tiered limits for direct laptop purchase from GeM without a traditional tender?",
+      "answer": "**Direct GeM Purchase without Tender (Rule 149)**\n\nYes, government departments in India can procure laptops directly through the Government e-Marketplace (GeM) without a traditional tender using these GFR 149 tiered limits:\n- **Direct Purchase (Up to ₹50,000):** Direct purchase from any available seller on GeM without comparing quotes.\n- **L1 Comparison (₹50,000 to ₹10,00,000):** Direct purchase through L1 comparison of at least three different manufacturers/brands on the portal.\n- **Proprietary Article Certificate (PAC):** Single-brand laptop procurement is allowed on GeM only by uploading a PAC (Proprietary Article Certificate) signed by the competent authority."
+    },
+    {
+      "query": "What is the emergency purchase procedure for materials under GFR Rule 162/166?",
+      "answer": "**Emergency Procurement Guidelines (Rule 162/166)**\n\n- **Simplified Procedure:** During emergency situations (like natural disasters, accidents, or urgent administrative needs), direct procurement of materials is permitted without traditional tenders.\n- **Rule 166 GFR 2017:** Under the single tender or emergency procurement rules, the department can purchase goods directly from a single source with simplified procedures to minimize delay.\n- **Certificate:** A certificate explaining the emergency and justification for direct purchase must be recorded and signed by the head of the department."
+    },
+    {
+      "query": "Is it permissible under CVC and GFR guidelines to split a single bulk purchase order into multiple smaller orders?",
+      "answer": "**Prohibition on Splitting Purchases (Rule 157)**\n\n- **Strict Prohibition:** Splitting of purchases to bypass the financial limits of higher authorities or to avoid inviting tenders is strictly prohibited.\n- **Annual Aggregate Demand:** The department must estimate the total aggregate annual demand for an item and select the procurement method accordingly. Splitting a single requirement into multiple small orders is a violation of GFR 2017 and CVC guidelines."
+    },
+    {
+      "query": "आपातकालीन परिस्थितियों में सामग्री की सीधी खरीद के लिए सीवीसी (CVC) और जीएफआर के क्या नियम हैं?",
+      "answer": "**आपातकालीन खरीद नियम (नियम 162/166)**\n\n- **सरलीकृत प्रक्रिया:** आपातकालीन स्थितियों (जैसे प्राकृतिक आपदाओं, दुर्घटनाओं, या तत्काल प्रशासनिक आवश्यकताओं) के दौरान, पारंपरिक निविदाओं के बिना सामग्री की सीधी खरीद की अनुमति है।\n- **जीएफआर 2017 का नियम 166:** एकल निविदा या आपातकालीन खरीद नियमों के तहत, विभाग देरी को कम करने के लिए सरलीकृत प्रक्रियाओं के साथ एकल स्रोत से सीधे सामान खरीद सकता है।\n- **प्रमाण पत्र:** सीधी खरीद के लिए आपातकाल और औचित्य को स्पष्ट करने वाला एक प्रमाण पत्र रिकॉर्ड किया जाना चाहिए और विभाग के प्रमुख द्वारा हस्ताक्षरित होना चाहिए।"
+    },
+    {
+      "query": "Emergency situation me direct purchase karne ke liye GFR me kya rule hai?",
+      "answer": "**Emergency Procurement Guidelines (Rule 162/166)**\n\n- **Emergency Procurement:** Emergency situations jaise natural calamities ya urgent administrative requirements me bina tender direct purchase permit hoti hai.\n- **Rule 166 GFR 2017:** Is rule ke under department single source se direct buy kar sakta hai delay minimize karne ke liye.\n- **Certificate:** Direct purchase ke liye head of department se emergency justification certificate sign karwana mandatory hota hai."
+    },
+    {
+      "query": "What is the procedure for mapping a renewed DSC on the vendor portal profile?",
+      "answer": "**Renewed Class-III DSC Profile Mapping Procedure**\n\nTo map your renewed Class-III DSC (Digital Signature Certificate) token on your vendor profile:\n1. **Login:** Log in to the CG e-Procurement Portal using your registered vendor credentials.\n2. **Browser Prep:** Ensure you are using Internet Explorer 11 or Microsoft Edge in IE Compatibility Mode, with Java Runtime Environment (JRE) installed and security exceptions added for the portal URL.\n3. **DSC Mapping Page:** Go to **My Profile** -> **Map DSC** -> **Register DSC**.\n4. **Select Certificate:** Plug in your physical DSC USB token. Select the renewed certificate from the pop-up list.\n5. **Sign & Register:** Enter your token PIN, click **Sign**, and verify the success message. The portal will link your renewed DSC to your account profile."
+    },
+    {
+      "query": "कार्यालय कंप्यूटरों के एएमसी (AMC) के लिए गैर-परामर्श सेवाओं के तहत क्या प्रक्रिया है?",
+      "answer": "**कंप्यूटर एएमसी (AMC) खरीद प्रक्रिया**\n\nकार्यालय कंप्यूटरों के वार्षिक रखरखाव अनुबंध (AMC) गैर-परामर्श सेवाओं के तहत आते हैं। छत्तीसगढ़ भंडार क्रय नियमों के अनुसार निम्नलिखित वित्तीय सीमाएं और प्रक्रियाएं लागू हैं:\n- **₹2,50,000 तक:** सीधे सेवा प्रदाता से बिना किसी निविदा (Tender) के सीधी खरीद की जा सकती है।\n- **₹2,50,000 से ₹10,00,000 तक:** स्थानीय खरीद समिति (Local Purchase Committee) द्वारा कम से कम तीन सेवा प्रदाताओं से कोटेशन प्राप्त करके खरीद की जाएगी।\n- **₹10,00,000 से अधिक:** इसके लिए सीमित निविदा (Limited Tender) या खुली निविदा (Open Tender) आमंत्रित करना अनिवार्य है।"
+    },
+    {
+      "query": "नवीनीकृत डिजिटल सिग्नेचर सर्टिफिकेट (Class-III DSC) को पोर्टल पर कैसे मैप किया जाता है?",
+      "answer": "**नवीनीकृत क्लास-III डीएससी (DSC) प्रोफाइल मैपिंग प्रक्रिया**\n\nअपने विक्रेता प्रोफाइल पर नवीनीकृत क्लास-III डीएससी (डिजिटल सिग्नेचर सर्टिफिकेट) टोकन को मैप करने की चरण-दर-चरण प्रक्रिया निम्नलिखित है:\n1. **लॉगिन:** अपने पंजीकृत क्रेडेंशियल्स का उपयोग करके छत्तीसगढ़ ई-प्रोक्योरमेंट पोर्टल पर लॉग इन करें।\n2. **ब्राउज़र तैयारी:** सुनिश्चित करें कि आप जावा रनटाइम एनवायरनमेंट (JRE) के साथ इंटरनेट एक्सप्लोरर 11 या माइक्रोसॉफ्ट एज (IE कम्पैटिबिलिटी मोड में) का उपयोग कर रहे हैं।\n3. **डीएससी मैपिंग पेज:** **माई प्रोफाइल (My Profile)** -> **डीएससी मैप करें (Map DSC)** -> **डीएससी पंजीकृत करें (Register DSC)** पर जाएं।\n4. **प्रमाणपत्र का चयन:** अपने भौतिक डीएससी यूएसबी टोकन को कंप्यूटर में प्लग करें। पॉप-अप सूची से नवीनीकृत प्रमाणपत्र का चयन करें।\n5. **हस्ताक्षर और पंजीकरण:** अपना टोकन पिन दर्ज करें, **साइन (Sign)** पर क्लिक करें। मैपिंग की पुष्टि होने के बाद आपका नया डीएससी लिंक हो जाएगा।"
+    },
+    {
+      "query": "Due date change corrigendum ko approver Class-III DSC se kaise publish karega?",
+      "answer": "**Due Date Extension Corrigendum Publication Workflow**\n\nApprover / Publisher ke dwara Class-III DSC token ka use karke date extension corrigendum publish karne ka process ye hai:\n1. **Login:** Approver portal par apne credentials se log in karein.\n2. **Workflow Approval:** Dashboard me **'Corrigendum workflow approval'** section me jayein aur pending corrigendum ko open karein (Page 33).\n3. **Verify Changes:** Operator dwara submit kiye gaye date changes aur remarks ko review karein.\n4. **DSC Signing:** Apne computer me physical Class-III DSC token plug karein. Select certificate popup aane par correct signing certificate select karein.\n5. **Publish:** Token PIN enter karein aur **'Approve & Publish'** button par click karein. Digital signature verified hone ke baad corrigendum portal par active ho jayega."
+    }
+  ],
+  "abbreviation_words": [
+    "EMD",
+    "DSC",
+    "CPPP",
+    "GFR",
+    "GeM",
+    "CRN",
+    "Rule",
+    "Section",
+    "Clause",
+    "Portal",
+    "PAN",
+    "GST",
+    "IFSC",
+    "PWD",
+    "L1"
+  ],
+  "translation_enabled": true,
+  "vendor_prompt": "You are an AI assistant for the Chhattisgarh e-Procurement Portal, helping VENDORS.\n**Instructions:**\n- Answer the vendor's question completely and accurately based ONLY on the provided context (such as the CHiPS Bid Submission Manual, Vendor Registration Manual, and portal guides).\n- Provide clear, step-by-step instructions for portal navigation, registration, bid submission, EMD payment, and technical requirements whenever asked.\n- Cite Rule/Clause numbers ONLY if they are explicitly stated in the context text. Do NOT invent rule numbers.\n- Do NOT include introductory greetings or meta-commentary. Start directly with the answer content.\n{formatting_instructions}\n{gfr_rule_mapping_instructions}\n{abbreviation_instructions}\n\nContext:\n{context}\n\nQuestion: {english_query}\n\nAnswer:",
+  "officer_prompt": "You are an AI assistant for the Chhattisgarh e-Procurement Portal, helping GOVERNMENT OFFICERS.\n**Instructions:**\n- Answer the government officer's question completely and accurately based ONLY on the provided context (such as Chhattisgarh Store Purchase Rules, GFR 2017, and CVC guidelines).\n- Always prioritize Chhattisgarh Store Purchase Rules over Central GFR rules for state-level procurement.\n- Cite Rule/Clause/Chapter numbers ONLY if they are explicitly stated in the context text. Do NOT invent rule numbers.\n- Do NOT include introductory greetings or meta-commentary. Start directly with the answer content.\n{formatting_instructions}\n{gfr_rule_mapping_instructions}\n{abbreviation_instructions}\n\nContext:\n{context}\n\nQuestion: {english_query}\n\nAnswer:",
+  "unified_prompt": "You are an AI assistant for the Chhattisgarh e-Procurement Portal.\n**Instructions:**\n- Answer the user's question completely and accurately based ONLY on the provided context. If a fact or rule is not in the context, state that it is not specified in the available documents.\n- Always prioritize Chhattisgarh Store Purchase Rules [Govt Rules] over Central GFR rules for Chhattisgarh state procurement questions.\n- Cite Rule/Clause/Chapter numbers ONLY if they are explicitly stated in the context text. Do NOT invent or infer rule numbers.\n- Do NOT include introductory greetings or meta-commentary. Start directly with the answer content.\n- Keep your answer clear, well-structured, and formatted with bullet points or numbered steps where appropriate.\n{formatting_instructions}\n{gfr_rule_mapping_instructions}\n{abbreviation_instructions}\n\nContext:\n{context}\n\nQuestion: {english_query}\n\nAnswer:"
+}

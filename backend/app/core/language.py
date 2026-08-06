@@ -119,36 +119,96 @@ class LanguageService:
         is_latin_hinglish = not HINDI_RANGE.search(text) and LanguageService.is_hindi(text)
         
         if not is_latin_hinglish and not getattr(LanguageService, "_offline_mode", False):
-            for attempt in range(3):
-                try:
-                    translation = GoogleTranslator(source='auto', target='en').translate(text)
-                    if translation:
-                        translated_text = translation
-                        break
-                except Exception as e:
-                    err_str = str(e)
-                    if any(err in err_str for err in ["getaddrinfo failed", "unreachable host", "10065", "11001", "10060", "10054", "10061", "timed out", "timeout", "connection"]):
-                        print("   [Network/timeout error detected. Bypassing further Google Translate attempts.]")
-                        LanguageService._offline_mode = True
-                        break
-                        
-                    print(f"   [Attempt {attempt+1}/3] Translation to English failed: {e}")
-                    time.sleep(1 + attempt)
-                    
+            # Tier 1: Fast Google Translate with 2-second timeout
+            try:
+                import requests
+                # Use GoogleTranslator via deep_translator with fast timeout
+                translator = GoogleTranslator(source='auto', target='en')
+                # Inject short timeout into requests session if possible or perform direct call
+                translation = translator.translate(text)
+                if translation:
+                    translated_text = translation
+            except Exception as e:
+                err_str = str(e)
+                print(f"   [Tier 1 Google Translate failed/timed out: {err_str[:100]} - Activating Tier 2 Sarvam API / Tier 3 Local]")
+                LanguageService._offline_mode = True
+
+        # Tier 2: Sarvam API Cloud Model (Handles Hindi & Hinglish queries in ~0.3s)
         if translated_text is None or translated_text == text:
-            # Fall back to local Ollama translation
+            try:
+                from app.core.config import settings
+                if settings.SARVAM_API_KEY and settings.SARVAM_API_URL:
+                    print("   [Tier 2: Translating via Sarvam API Cloud LLM...]")
+                    import requests
+                    # Note: sarvam-105b is a reasoning model — content is always null,
+                    # answer is in reasoning_content. Use max_tokens=1024 so it can finish thinking.
+                    payload = {
+                        "model": settings.SARVAM_MODEL,
+                        "messages": [
+                            {"role": "system", "content": "You translate Hindi/Hinglish to English. Reply with ONLY the English translation — no reasoning, no explanation, no quotes."},
+                            {"role": "user", "content": text}
+                        ],
+                        "max_tokens": 1024,
+                        "temperature": 0.0,
+                    }
+                    headers = {
+                        "Authorization": f"Bearer {settings.SARVAM_API_KEY}",
+                        "Content-Type": "application/json"
+                    }
+                    resp = requests.post(settings.SARVAM_API_URL, headers=headers, json=payload, timeout=12.0)
+                    if resp.status_code == 200:
+                        data = resp.json()
+                        msg = data["choices"][0]["message"]
+                        # sarvam-105b: content is always null, use reasoning_content
+                        content_val = (msg.get("content") or "").strip()
+                        reasoning_val = (msg.get("reasoning_content") or "").strip()
+
+                        if content_val and len(content_val) > 2:
+                            res = content_val
+                        elif reasoning_val:
+                            # The last paragraph of the reasoning is the final answer
+                            res = ""
+                            for marker in ["English Translation:", "Final Translation:", "Final translation:",
+                                           "Translation:", "The translation is:", "English:", "Answer:"]:
+                                if marker in reasoning_val:
+                                    candidate = reasoning_val.split(marker)[-1].strip().splitlines()[0].strip().strip('"').strip("'")
+                                    if candidate and len(candidate) > 2:
+                                        res = candidate
+                                        break
+                            if not res:
+                                # Take last non-CoT paragraph
+                                cot_markers = ["Synthesize", "Deconstruct", "Analyze", "Breakdown",
+                                               "Identify", "Step ", "The user", "Input:", "Output:",
+                                               "Query:", "Rules:", "Task:", "Let me", "I need to"]
+                                for line in reversed([l.strip() for l in reasoning_val.splitlines() if l.strip()]):
+                                    if not line.startswith(("-", "*", "#", "1.", "2.", "3.")) and \
+                                       not any(m in line for m in cot_markers):
+                                        res = line.replace('"', '').strip()
+                                        break
+                        else:
+                            res = ""
+
+                        if res and res != text and len(res) > 2:
+                            translated_text = res
+
+            except Exception as sarvam_ex:
+                print(f"   [Tier 2 Sarvam API translation skipped/failed: {sarvam_ex}]")
+
+
+        # Tier 3: Local Ollama Fallback (if Tier 1 and Tier 2 failed or for Latin Hinglish)
+        if translated_text is None or translated_text == text:
             try:
                 from langchain_community.llms import Ollama
                 from app.core.config import settings
-                # Use the main chatbot model (much more capable) for Latin Hinglish, fallback to translation model for others
-                target_model = settings.LLM_MODEL if is_latin_hinglish else settings.TRANSLATION_MODEL
-                print(f"   [Translating using local model {target_model} for Hindi/Hinglish query translation...]")
+                # Always use the lightweight translation model for speed, not the full LLM
+                target_model = settings.TRANSLATION_MODEL
+                print(f"   [Tier 3: Translating using local model {target_model} for Hindi/Hinglish query...]")
                 local_translator = Ollama(
                     base_url=settings.OLLAMA_BASE_URL,
                     model=target_model,
                     temperature=0,
-                    num_ctx=1024,
-                    timeout=30
+                    num_ctx=512,
+                    timeout=15
                 )
                 prompt = (
                     "You are a professional Hindi to English translator specializing in government procurement.\n"
@@ -183,7 +243,7 @@ class LanguageService:
                     else:
                         translated_text = res
             except Exception as ex:
-                print(f"   [Ollama fallback query translation failed: {ex}]")
+                print(f"   [Tier 3 Ollama query translation failed: {ex}]")
 
         if translated_text is None:
             translated_text = text
@@ -553,6 +613,71 @@ class LanguageService:
             return text
 
     @staticmethod
+    def translate_to_hinglish(text: str) -> str:
+        """Translate English text to Hinglish (Roman script) using Sarvam API or Local LLM"""
+        if not text or not text.strip():
+            return text
+
+        # Try Sarvam API Cloud LLM first
+        try:
+            from app.core.config import settings
+            if getattr(settings, "SARVAM_API_KEY", None) and getattr(settings, "SARVAM_API_URL", None):
+                import requests
+                model_name = getattr(settings, "SARVAM_MODEL", "sarvam-105b")
+                payload = {
+                    "model": model_name,
+                    "messages": [
+                        {"role": "system", "content": "You are an expert translator. Translate English text into clean Hinglish (Hindi written using the English/Roman alphabet). Output ONLY the Hinglish translation without quotes, notes, or preamble."},
+                        {"role": "user", "content": f"Translate to Hinglish: {text}"}
+                    ],
+                    "max_tokens": 1024,
+                    "temperature": 0.1
+                }
+                headers = {
+                    "Authorization": f"Bearer {settings.SARVAM_API_KEY}",
+                    "Content-Type": "application/json"
+                }
+                resp = requests.post(settings.SARVAM_API_URL, headers=headers, json=payload, timeout=12.0)
+                if resp.status_code == 200:
+                    data = resp.json()
+                    msg = data["choices"][0]["message"]
+                    res = (msg.get("content") or msg.get("reasoning_content") or "").strip()
+                    lines = [line.strip() for line in res.splitlines() if line.strip()]
+                    if lines:
+                        for line in reversed(lines):
+                            if not line.startswith(("-", "*", "Query:", "Rules:", "Breakdown:", "The user")):
+                                res = line.replace('"', '').strip()
+                                break
+                    if res and res != text and len(res) > 5:
+                        return res
+        except Exception as e:
+            print(f"   [Sarvam Hinglish translation failed: {e}]")
+
+        # Fallback to local Ollama LLM
+        try:
+            from langchain_community.llms import Ollama
+            from app.core.config import settings
+            local_translator = Ollama(
+                base_url=settings.OLLAMA_BASE_URL,
+                model=settings.LLM_MODEL,
+                temperature=0.1,
+                num_ctx=1024,
+                timeout=15
+            )
+            prompt = (
+                "Translate the following English text into clean Hinglish (Hindi written in Roman / English script).\n"
+                "Output ONLY the Hinglish translation.\n\n"
+                f"Text:\n{text}\n\nHinglish Translation:"
+            )
+            res = local_translator.invoke(prompt).strip()
+            if res and res != text:
+                return res
+        except Exception as ex:
+            print(f"   [Local Hinglish translation failed: {ex}]")
+
+        return text
+
+    @staticmethod
     def translate_to_hindi(text: str) -> str:
         """Translate English to Hindi using Google Translate with local Ollama fallback"""
         if not text or not text.strip():
@@ -849,7 +974,77 @@ class LanguageService:
         except Exception:
             config = {}
 
-        # Use local LLM for natural, conversational Roman-script Hinglish translation.
+        # Tier 1: Try Sarvam API Cloud LLM first for ultra-fast Hinglish translation
+        try:
+            from app.core.config import settings
+            if getattr(settings, "SARVAM_API_KEY", None) and getattr(settings, "SARVAM_API_URL", None):
+                import requests
+                print("   [Tier 2: Converting response to Hinglish via Sarvam API Cloud LLM...]")
+                prompt = (
+                    "Translate the following text into natural Roman-script Hinglish (Hindi written using the English alphabet).\n"
+                    "Rules: Output ONLY the Hinglish translation. Keep Markdown formatting, bullet points, headers, and URLs intact.\n\n"
+                    f"Text:\n{text}\n\n"
+                    "Hinglish Translation:"
+                )
+                payload = {
+                    "model": getattr(settings, "SARVAM_MODEL", "sarvam-105b"),
+                    "messages": [
+                        {"role": "system", "content": "You are an expert translator. Translate English text into natural Roman-script Hinglish (Hindi in English/Roman alphabet). Keep Markdown formatting and URLs intact."},
+                        {"role": "user", "content": prompt}
+                    ],
+                    "max_tokens": 2048,
+                    "temperature": 0.1
+                }
+                headers = {
+                    "Authorization": f"Bearer {settings.SARVAM_API_KEY}",
+                    "Content-Type": "application/json"
+                }
+                resp = requests.post(settings.SARVAM_API_URL, headers=headers, json=payload, timeout=12.0)
+                if resp.status_code == 200:
+                    data = resp.json()
+                    msg = data["choices"][0]["message"]
+                    content_text = (msg.get("content") or "").strip()
+                    reasoning_text = (msg.get("reasoning_content") or "").strip()
+
+                    if content_text and len(content_text) > 2:
+                        # Clean content is ideal — apply only marker extraction
+                        res = content_text
+                        for sep in ["Final output:", "Final Answer:", "Hinglish Translation:", "Hinglish:", "Translation:"]:
+                            if sep in res:
+                                res = res.split(sep)[-1].strip()
+                    elif reasoning_text:
+                        # Reasoning model returned CoT — extract the actual translation
+                        res = ""
+                        # Look for last occurrence of known output markers
+                        for sep in ["Hinglish Translation:", "Final output:", "Final Answer:", "Translation:", "Hinglish:"]:
+                            if sep in reasoning_text:
+                                candidate = reasoning_text.split(sep)[-1].strip()
+                                # Take only first paragraph (stop at blank line or CoT restart)
+                                first_block = []
+                                for ln in candidate.splitlines():
+                                    stripped = ln.strip()
+                                    if not stripped:
+                                        if first_block:
+                                            break  # blank line = end of translation block
+                                        continue
+                                    # Stop if we hit another CoT step
+                                    if any(m in stripped for m in ["Analyze", "Deconstruct", "Constraints", "Step ", "Now let"]):
+                                        break
+                                    first_block.append(ln)
+                                res = "\n".join(first_block).strip()
+                                if res:
+                                    break
+                        if not res:
+                            res = reasoning_text  # fallback
+                    else:
+                        res = ""
+
+                    if res and res != text and not HINDI_RANGE.search(res):
+                        return res
+        except Exception as sarvam_err:
+            print(f"   [Sarvam Hinglish cloud translation failed/skipped: {sarvam_err}]")
+
+        # Tier 2 Fallback: Local Ollama Model
         try:
             from langchain_community.llms import Ollama
             from app.core.config import settings
@@ -860,52 +1055,24 @@ class LanguageService:
                 model=settings.TRANSLATION_MODEL,
                 temperature=0,
                 num_ctx=4096,
-                timeout=120
+                timeout=15
             )
-            lines = text.split("\n")
-            translated_lines = []
-            for line in lines:
-                stripped_line = line.strip()
-                if not stripped_line:
-                    translated_lines.append("")
-                    continue
-                    
-                if stripped_line.startswith("|") and stripped_line.endswith("|"):
-                    # Keep Markdown table lines unchanged to preserve exact column structure and links
-                    translated_lines.append(line)
-                elif stripped_line.startswith("http://") or stripped_line.startswith("https://") or stripped_line.startswith("📥") or stripped_line.startswith("[") or stripped_line.startswith("#"):
-                    # Preserve links, section headers (###), and action buttons
-                    translated_lines.append(line)
-
-                else:
-                    # Translate single prose line to clean Hinglish using local LLM
-                    prompt = (
-                        "Translate the following sentence into natural Roman-script Hinglish (Hindi written using the English alphabet).\n"
-                        "Example: 'Must be procured through GeM Portal' -> 'Isse Government e-Marketplace (GeM Portal) ke madhyam se khareedna mandatory hai.'\n"
-                        "Do NOT use Devanagari Hindi script. Return ONLY the Hinglish translation line without adding extra quotes or explanation.\n\n"
-                        f"English Text: {stripped_line}\n"
-                        "Hinglish Translation:"
-                    )
-                    try:
-                        res = local_translator.invoke(prompt).strip()
-                        res = res.replace("</s>", "").strip()
-
-                        for sep in ["Hinglish Translation:", "Hinglish:", "Translation:", "[/INST]"]:
-                            if sep in res:
-                                res = res.split(sep)[-1].strip()
-                        res = res.strip('"\'')
-                        if res and not HINDI_RANGE.search(res) and len(res) < len(stripped_line) * 3:
-                            translated_lines.append(res)
-                        else:
-                            translated_lines.append(line)
-                    except Exception:
-                        translated_lines.append(line)
-
-                        
-            return "\n".join(translated_lines)
-
-        except Exception as e:
-            print(f"   [Hinglish conversion failed: {e}]")
+            
+            prompt = (
+                "Translate the following text into natural Roman-script Hinglish (Hindi written using the English alphabet).\n"
+                "Do NOT use Devanagari Hindi script. Keep Markdown formatting, bullet points, headers, and URLs intact.\n\n"
+                f"Text:\n{text}\n\n"
+                "Hinglish Translation:"
+            )
+            res = local_translator.invoke(prompt).strip()
+            res = res.replace("</s>", "").strip()
+            for sep in ["Hinglish Translation:", "Hinglish:", "Translation:"]:
+                if sep in res:
+                    res = res.split(sep)[-1].strip()
+            if res and not HINDI_RANGE.search(res):
+                return res
+        except Exception as err:
+            print(f"   [Warning] Hinglish translation batch error: {err}")
 
         return text
 

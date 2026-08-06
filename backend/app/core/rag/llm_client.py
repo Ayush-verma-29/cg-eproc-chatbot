@@ -3,6 +3,7 @@ import requests
 import json
 import re
 from typing import Generator, Optional
+from app.core.config import settings
 from app.core.rag.fallback import LocalOllamaFallback
 
 # Markers that indicate the start of the final answer in reasoning content
@@ -82,6 +83,10 @@ class SarvamLLM:
         self.fallback_llm = fallback_llm or LocalOllamaFallback()
 
     def invoke(self, prompt: str) -> str:
+        if not getattr(settings, "SARVAM_ENABLED", True):
+            print("[Sarvam API] Disabled via configuration — routing directly to local fallback", flush=True)
+            return self.fallback_llm.invoke(prompt)
+
         payload = {
             "model": self.model,
             "messages": [{"role": "user", "content": prompt}],
@@ -93,8 +98,9 @@ class SarvamLLM:
             "api-subscription-key": self.api_key,
             "Content-Type": "application/json"
         }
+        timeout_tuple = (getattr(settings, "SARVAM_CONNECT_TIMEOUT", 2.5), getattr(settings, "SARVAM_READ_TIMEOUT", 25.0))
         try:
-            resp = requests.post(self.api_url, headers=headers, json=payload, timeout=(5.0, 120.0))
+            resp = requests.post(self.api_url, headers=headers, json=payload, timeout=timeout_tuple)
             if resp.status_code == 200:
                 data = resp.json()
                 msg = data["choices"][0]["message"]
@@ -112,6 +118,12 @@ class SarvamLLM:
             return self.fallback_llm.invoke(prompt)
 
     def stream(self, prompt: str) -> Generator[str, None, None]:
+        if not getattr(settings, "SARVAM_ENABLED", True):
+            print("[Sarvam API] Disabled via configuration — streaming directly from local fallback", flush=True)
+            for chunk in self.fallback_llm.stream(prompt):
+                yield chunk
+            return
+
         payload = {
             "model": self.model,
             "messages": [{"role": "user", "content": prompt}],
@@ -124,8 +136,9 @@ class SarvamLLM:
             "api-subscription-key": self.api_key,
             "Content-Type": "application/json"
         }
+        timeout_tuple = (getattr(settings, "SARVAM_CONNECT_TIMEOUT", 2.5), getattr(settings, "SARVAM_READ_TIMEOUT", 25.0))
         try:
-            resp = requests.post(self.api_url, headers=headers, json=payload, stream=True, timeout=(5.0, 120.0))
+            resp = requests.post(self.api_url, headers=headers, json=payload, stream=True, timeout=timeout_tuple)
             if resp.status_code == 200:
                 # sarvam-105b streams reasoning_content tokens during thinking,
                 # then content tokens for the final answer.

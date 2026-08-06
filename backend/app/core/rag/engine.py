@@ -284,7 +284,7 @@ class RAGEngine:
         elif detected_lang == "hi-Latn":
             final_answer = language_service.translate_to_hinglish(raw_answer)
 
-        srcs = list(dict.fromkeys([c.get("source", "Unknown") for c in chunks if c.get("source")]))
+        srcs = list(dict.fromkeys([c.get("source", "Unknown") for c in chunks if c.get("source") and c.get("source") not in ("Unknown", "admin_config_hallucination_corrections")]))
         return {
             "answer": final_answer,
             "sources": srcs,
@@ -296,7 +296,7 @@ class RAGEngine:
     def build_source_refs(self, sources: List[str], source_pages: Dict[str, List[int]]) -> List[Dict[str, Any]]:
         refs = []
         for src in sources:
-            if not src or src == "Unknown":
+            if not src or src in ("Unknown", "admin_config_hallucination_corrections"):
                 continue
             pgs = source_pages.get(src, [1])
             is_vendor = self.is_vendor_source(src)
@@ -498,11 +498,11 @@ class RAGEngine:
             yield {"type": "done"}
             return
 
-        srcs = list(dict.fromkeys([c.get("source", "Unknown") for c in chunks if c.get("source") and c.get("source") != "Unknown"]))
+        srcs = list(dict.fromkeys([c.get("source", "Unknown") for c in chunks if c.get("source") and c.get("source") not in ("Unknown", "admin_config_hallucination_corrections")]))
         source_pages = {}
         for c in chunks:
             src = c.get("source", "Unknown")
-            if not src or src == "Unknown":
+            if not src or src in ("Unknown", "admin_config_hallucination_corrections"):
                 continue
             pgs = list(self.extract_page_numbers(c))
             if not pgs:

@@ -63,6 +63,11 @@ def _stream_extract_answer_from_reasoning(full_reasoning: str) -> str:
     return _extract_final_answer(full_reasoning)
 
 
+_SARVAM_SYSTEM_PROMPT = {
+    "role": "system",
+    "content": "You are an expert e-Procurement AI assistant for Chhattisgarh. Provide direct, accurate, and structured answers in clear bullet points. Keep internal reasoning concise."
+}
+
 class SarvamLLM:
     """
     Primary LLM Client interfacing with Sarvam 105 (sarvam-105b) API.
@@ -89,8 +94,11 @@ class SarvamLLM:
 
         payload = {
             "model": self.model,
-            "messages": [{"role": "user", "content": prompt}],
-            "max_tokens": 4096,
+            "messages": [
+                _SARVAM_SYSTEM_PROMPT,
+                {"role": "user", "content": prompt}
+            ],
+            "max_tokens": 2048,
             "temperature": self.temperature,
         }
         headers = {
@@ -126,8 +134,11 @@ class SarvamLLM:
 
         payload = {
             "model": self.model,
-            "messages": [{"role": "user", "content": prompt}],
-            "max_tokens": 4096,
+            "messages": [
+                _SARVAM_SYSTEM_PROMPT,
+                {"role": "user", "content": prompt}
+            ],
+            "max_tokens": 2048,
             "temperature": self.temperature,
             "stream": True
         }

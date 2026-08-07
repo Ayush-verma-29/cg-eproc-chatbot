@@ -1,9 +1,16 @@
 # backend/app/core/language.py
 import re
 import time
-from typing import List
-from deep_translator import GoogleTranslator
-from langdetect import detect
+from typing import List, Optional, Dict, Any
+try:
+    from deep_translator import GoogleTranslator
+except ImportError:
+    GoogleTranslator = None
+
+try:
+    from langdetect import detect
+except ImportError:
+    detect = None
 
 HINDI_RANGE = re.compile(r'[\u0900-\u097F]')
 STRONG_HINGLISH_WORDS = re.compile(

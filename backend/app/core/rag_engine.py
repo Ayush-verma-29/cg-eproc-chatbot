@@ -29,7 +29,7 @@ STOPWORDS = {
 }
 
 # ── Sarvam API (used ONLY for threshold/comparison table queries) ──────────────
-SARVAM_API_KEY  = "sk_wnn7d9p5_Wwo3KdUINlvAYW0GkKEh4WRv"
+SARVAM_API_KEY  = "sk_eev1a6yx_JodyQHR6r7SGkA5MU85z2jmI"
 SARVAM_API_URL  = "https://api.sarvam.ai/v1/chat/completions"
 SARVAM_MODEL    = "sarvam-105b"
 # ──────────────────────────────────────────────────────────────────────────────

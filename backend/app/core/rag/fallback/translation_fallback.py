@@ -3,7 +3,10 @@ from typing import Optional
 try:
     from langchain_ollama import OllamaLLM as Ollama
 except ImportError:
-    from langchain_community.llms import Ollama
+    try:
+        from langchain_community.llms import Ollama
+    except ImportError:
+        Ollama = None
 from app.core.config import settings
 
 class LocalTranslationFallback:
@@ -12,6 +15,8 @@ class LocalTranslationFallback:
     """
     @staticmethod
     def translate_query(text: str, target_lang: str = "en") -> Optional[str]:
+        if Ollama is None:
+            return text
         try:
             translator = Ollama(
                 base_url=settings.OLLAMA_BASE_URL,

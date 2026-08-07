@@ -16,7 +16,10 @@ from typing import Optional, Dict, List, Generator, Any
 try:
     from langchain_ollama import OllamaLLM as Ollama
 except ImportError:
-    from langchain_community.llms import Ollama
+    try:
+        from langchain_community.llms import Ollama
+    except ImportError:
+        Ollama = None
 from app.services.vector_store import VectorStoreManager
 from app.core.config import settings
 from app.core.language import language_service

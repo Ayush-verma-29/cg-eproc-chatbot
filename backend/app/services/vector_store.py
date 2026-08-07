@@ -8,14 +8,28 @@ from typing import List, Optional, Dict
 try:
     from langchain_core.documents import Document
 except ImportError:
-    from langchain.schema import Document
+    try:
+        from langchain.schema import Document
+    except ImportError:
+        class Document:
+            def __init__(self, page_content: str, metadata: Optional[dict] = None):
+                self.page_content = page_content
+                self.metadata = metadata or {}
 
 try:
     from langchain_core.embeddings import Embeddings
 except ImportError:
-    from langchain.embeddings.base import Embeddings
-from qdrant_client import QdrantClient
-from qdrant_client.http import models
+    try:
+        from langchain.embeddings.base import Embeddings
+    except ImportError:
+        class Embeddings:
+            pass
+try:
+    from qdrant_client import QdrantClient
+    from qdrant_client.http import models
+except ImportError:
+    QdrantClient = None
+    models = None
 from app.core.config import settings
 
 class BatchOllamaEmbeddings(Embeddings):

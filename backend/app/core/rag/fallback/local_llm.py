@@ -1,10 +1,16 @@
 # backend/app/core/rag/fallback/local_llm.py
+import requests
+import json
 from typing import Generator, Optional
+from app.core.config import settings
+
 try:
     from langchain_ollama import OllamaLLM as Ollama
 except ImportError:
-    from langchain_community.llms import Ollama
-from app.core.config import settings
+    try:
+        from langchain_community.llms import Ollama
+    except ImportError:
+        Ollama = None
 
 class LocalOllamaFallback:
     """
@@ -17,7 +23,7 @@ class LocalOllamaFallback:
         self._llm = None
 
     def _get_llm(self):
-        if self._llm is None:
+        if self._llm is None and Ollama is not None:
             try:
                 self._llm = Ollama(
                     base_url=self.base_url,

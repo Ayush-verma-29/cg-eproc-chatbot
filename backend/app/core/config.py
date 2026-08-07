@@ -31,7 +31,7 @@ class Settings:
     
     # Sarvam 105 Configuration
     SARVAM_ENABLED = os.getenv("SARVAM_ENABLED", "true").lower() in ("true", "1", "yes")
-    SARVAM_API_KEY = os.getenv("SARVAM_API_KEY", "sk_nj5591p2_AaCoq8fKWtErrGKSCLFShuxB")
+    SARVAM_API_KEY = os.getenv("SARVAM_API_KEY", "sk_eev1a6yx_JodyQHR6r7SGkA5MU85z2jmI")
     SARVAM_API_URL = os.getenv("SARVAM_API_URL", "https://api.sarvam.ai/v1/chat/completions")
     SARVAM_MODEL = os.getenv("SARVAM_MODEL", "sarvam-105b")
     SARVAM_CONNECT_TIMEOUT = float(os.getenv("SARVAM_CONNECT_TIMEOUT", "10.0"))

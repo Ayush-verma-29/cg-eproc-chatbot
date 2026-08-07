@@ -7,11 +7,21 @@ import io
 import fitz  # PyMuPDF
 from PIL import Image
 
-from langchain.text_splitter import RecursiveCharacterTextSplitter
+try:
+    from langchain.text_splitter import RecursiveCharacterTextSplitter
+except ImportError:
+    RecursiveCharacterTextSplitter = None
+
 try:
     from langchain_core.documents import Document
 except ImportError:
-    from langchain.schema import Document
+    try:
+        from langchain.schema import Document
+    except ImportError:
+        class Document:
+            def __init__(self, page_content: str, metadata: Optional[dict] = None):
+                self.page_content = page_content
+                self.metadata = metadata or {}
 
 from app.core.config import settings
 from app.services.ocr_service import ocr_service

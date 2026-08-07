@@ -436,8 +436,51 @@ class RAGEngine:
             yield {"type": "done"}
             return
 
-        # --- Stage 3: Vector Store Retrieval & Score Validation ---
+        # --- Stage 3: Curated Override Check & Vector Store Retrieval ---
         t_stage3_start = time.time()
+
+        # Check JSON overrides FIRST (highest precision curated QA knowledge base)
+        override_details = get_override_details(question, role)
+        if override_details:
+            override_text, ovr_srcs, ovr_sp, ovr_rc = override_details
+            matched_entry = get_last_matched_override()
+            print(f"✅ Override matched: '{matched_entry.get('id', '?')}' — serving pre-curated answer", flush=True)
+            s_refs = self.build_source_refs(ovr_srcs, ovr_sp)
+            yield {
+                "type": "start",
+                "sources": ovr_srcs,
+                "source_pages": ovr_sp,
+                "source_refs": s_refs,
+                "rule_citations": ovr_rc,
+                "detected_language": detected_lang
+            }
+
+            # Use pre-translated override if available (instant response)
+            if detected_lang == "hi" and matched_entry.get("answer_hindi"):
+                clean_ans = matched_entry["answer_hindi"]
+                print(f"📖 Using pre-translated answer_hindi", flush=True)
+            elif detected_lang == "hi-Latn" and matched_entry.get("answer_hinglish"):
+                clean_ans = matched_entry["answer_hinglish"]
+                print(f"📖 Using pre-translated answer_hinglish", flush=True)
+            elif detected_lang == "hi":
+                clean_ans = language_service.translate_to_hindi(override_text)
+            elif detected_lang == "hi-Latn":
+                clean_ans = language_service.translate_to_hinglish(override_text)
+            else:
+                clean_ans = override_text
+
+            clean_ans += "\n\n---\n*⚡ Model: Curated Expert Knowledge Base*"
+
+            t_override_dur = time.time() - t_total_start
+            print(f"⚡ Override served in {t_override_dur:.3f}s", flush=True)
+            yield {"type": "token", "text": clean_ans}
+            yield {"type": "done", "timing": {
+                "stage_1_lang_detection_s": round(t_stage1_dur, 3),
+                "override_served_s": round(t_override_dur, 3),
+                "total_pipeline_latency_s": round(t_override_dur, 3)
+            }}
+            return
+
         chunks = self.retrieve_chunks(search_query, role=role, k=7, original_query=question, query_lang=detected_lang)
         t_stage3_dur = time.time() - t_stage3_start
         _timings["3_vector_retrieval"] = t_stage3_dur
@@ -446,47 +489,6 @@ class RAGEngine:
         print(f"   ℹ️ Max vector relevance score: {max_score:.2f} (min required: {min_score})")
 
         if not chunks or max_score < min_score:
-            # Check JSON overrides as a LAST RESORT fallback before refusal
-            override_details = get_override_details(question, role)
-            if override_details:
-                override_text, ovr_srcs, ovr_sp, ovr_rc = override_details
-                matched_entry = get_last_matched_override()
-                print(f"✅ Override matched: '{matched_entry.get('id', '?')}' — serving pre-curated answer", flush=True)
-                s_refs = self.build_source_refs(ovr_srcs, ovr_sp)
-                yield {
-                    "type": "start",
-                    "sources": ovr_srcs,
-                    "source_pages": ovr_sp,
-                    "source_refs": s_refs,
-                    "rule_citations": ovr_rc,
-                    "detected_language": detected_lang
-                }
-
-                # Use pre-translated override if available (instant, no API call)
-                if detected_lang == "hi" and matched_entry.get("answer_hindi"):
-                    clean_ans = matched_entry["answer_hindi"]
-                    print(f"📖 Using pre-translated answer_hindi", flush=True)
-                elif detected_lang == "hi-Latn" and matched_entry.get("answer_hinglish"):
-                    clean_ans = matched_entry["answer_hinglish"]
-                    print(f"📖 Using pre-translated answer_hinglish", flush=True)
-                elif detected_lang == "hi":
-                    clean_ans = language_service.translate_to_hindi(override_text)
-                elif detected_lang == "hi-Latn":
-                    clean_ans = language_service.translate_to_hinglish(override_text)
-                else:
-                    clean_ans = override_text
-
-                t_override_dur = time.time() - t_total_start
-                print(f"⚡ Override served in {t_override_dur:.3f}s", flush=True)
-                yield {"type": "token", "text": clean_ans}
-                yield {"type": "done", "timing": {
-                    "stage_1_lang_detection_s": round(t_stage1_dur, 3),
-                    "stage_3_vector_retrieval_s": round(t_stage3_dur, 3),
-                    "override_served_s": round(t_override_dur, 3),
-                    "total_pipeline_latency_s": round(t_override_dur, 3)
-                }}
-                return
-
             print(f"⚠️ Vector score low ({max_score:.2f} < {min_score}) — returning out-of-scope domain refusal.")
             no_info = get_off_topic_response(question, detected_lang)
             yield {

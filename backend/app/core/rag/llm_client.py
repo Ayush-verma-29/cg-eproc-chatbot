@@ -98,7 +98,7 @@ class SarvamLLM:
             "api-subscription-key": self.api_key,
             "Content-Type": "application/json"
         }
-        timeout_tuple = (getattr(settings, "SARVAM_CONNECT_TIMEOUT", 2.5), getattr(settings, "SARVAM_READ_TIMEOUT", 25.0))
+        timeout_tuple = (getattr(settings, "SARVAM_CONNECT_TIMEOUT", 10.0), getattr(settings, "SARVAM_READ_TIMEOUT", 60.0))
         try:
             resp = requests.post(self.api_url, headers=headers, json=payload, timeout=timeout_tuple)
             if resp.status_code == 200:
@@ -136,7 +136,7 @@ class SarvamLLM:
             "api-subscription-key": self.api_key,
             "Content-Type": "application/json"
         }
-        timeout_tuple = (getattr(settings, "SARVAM_CONNECT_TIMEOUT", 2.5), getattr(settings, "SARVAM_READ_TIMEOUT", 25.0))
+        timeout_tuple = (getattr(settings, "SARVAM_CONNECT_TIMEOUT", 10.0), getattr(settings, "SARVAM_READ_TIMEOUT", 60.0))
         try:
             resp = requests.post(self.api_url, headers=headers, json=payload, stream=True, timeout=timeout_tuple)
             if resp.status_code == 200:

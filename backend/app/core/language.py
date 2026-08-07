@@ -155,7 +155,7 @@ class LanguageService:
                         "Authorization": f"Bearer {settings.SARVAM_API_KEY}",
                         "Content-Type": "application/json"
                     }
-                    resp = requests.post(settings.SARVAM_API_URL, headers=headers, json=payload, timeout=12.0)
+                    resp = requests.post(settings.SARVAM_API_URL, headers=headers, json=payload, timeout=(getattr(settings, "SARVAM_CONNECT_TIMEOUT", 10.0), getattr(settings, "SARVAM_READ_TIMEOUT", 60.0)))
                     if resp.status_code == 200:
                         data = resp.json()
                         msg = data["choices"][0]["message"]
@@ -643,7 +643,7 @@ class LanguageService:
                     "Authorization": f"Bearer {settings.SARVAM_API_KEY}",
                     "Content-Type": "application/json"
                 }
-                resp = requests.post(settings.SARVAM_API_URL, headers=headers, json=payload, timeout=12.0)
+                resp = requests.post(settings.SARVAM_API_URL, headers=headers, json=payload, timeout=(getattr(settings, "SARVAM_CONNECT_TIMEOUT", 10.0), getattr(settings, "SARVAM_READ_TIMEOUT", 60.0)))
                 if resp.status_code == 200:
                     data = resp.json()
                     msg = data["choices"][0]["message"]
@@ -1011,7 +1011,7 @@ class LanguageService:
                     "Authorization": f"Bearer {settings.SARVAM_API_KEY}",
                     "Content-Type": "application/json"
                 }
-                resp = requests.post(settings.SARVAM_API_URL, headers=headers, json=payload, timeout=12.0)
+                resp = requests.post(settings.SARVAM_API_URL, headers=headers, json=payload, timeout=(getattr(settings, "SARVAM_CONNECT_TIMEOUT", 10.0), getattr(settings, "SARVAM_READ_TIMEOUT", 60.0)))
                 if resp.status_code == 200:
                     data = resp.json()
                     msg = data["choices"][0]["message"]

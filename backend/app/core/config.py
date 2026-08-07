@@ -34,8 +34,8 @@ class Settings:
     SARVAM_API_KEY = os.getenv("SARVAM_API_KEY", "sk_nj5591p2_AaCoq8fKWtErrGKSCLFShuxB")
     SARVAM_API_URL = os.getenv("SARVAM_API_URL", "https://api.sarvam.ai/v1/chat/completions")
     SARVAM_MODEL = os.getenv("SARVAM_MODEL", "sarvam-105b")
-    SARVAM_CONNECT_TIMEOUT = float(os.getenv("SARVAM_CONNECT_TIMEOUT", "2.5"))
-    SARVAM_READ_TIMEOUT = float(os.getenv("SARVAM_READ_TIMEOUT", "25.0"))
+    SARVAM_CONNECT_TIMEOUT = float(os.getenv("SARVAM_CONNECT_TIMEOUT", "10.0"))
+    SARVAM_READ_TIMEOUT = float(os.getenv("SARVAM_READ_TIMEOUT", "60.0"))
     
     # Qdrant Configuration
     QDRANT_URL = os.getenv("QDRANT_URL", None)

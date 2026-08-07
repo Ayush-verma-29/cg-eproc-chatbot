@@ -202,6 +202,7 @@ class SarvamLLM:
                         # True last resort: yield the raw reasoning (engine will clean it)
                         yield full_reasoning
 
+                yield "\n\n---\n*⚡ Model: Sarvam-105B Cloud AI*"
                 return
 
             print(f"[Warning] [Sarvam API] HTTP Error {resp.status_code} or empty stream — routing to local fallback")

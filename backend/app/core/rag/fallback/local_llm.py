@@ -50,6 +50,7 @@ class LocalOllamaFallback:
             try:
                 for chunk in llm.stream(prompt):
                     yield chunk
+                yield "\n\n---\n*💻 Model: Local Ollama Fallback*"
                 return
             except Exception as e:
                 yield f"\n\n*(Local fallback execution error: {e})*"

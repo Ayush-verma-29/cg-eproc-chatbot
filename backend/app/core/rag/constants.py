@@ -15,7 +15,10 @@ TOPIC_KEYWORDS = {
     "gfr": ["gfr", "general financial rules", "general financial rule", "rule", "rules", "clause", "chapter"],
     "gem": ["gem", "government e-marketplace", "gem portal", "marketplace", "buyer", "reverse auction"],
     "cvc": ["cvc", "vigilance", "anti corruption", "compliance", "vigilance manual"],
-    "registration": ["register", "registration", "vendor registration", "supplier registration", "sign up", "sign-up"],
+    "registration": [
+        "register", "registration", "vendor registration", "supplier registration",
+        "sign up", "sign-up", "enrolment", "enrollment", "vendor portal", "seller registration"
+    ],
     "dsc": ["dsc", "digital signature", "class ii", "class iii", "certificate"],
     "bid_submission": ["bid submission", "submission", "submit bid", "submiss", "submissiom", "submitt", "quotation", "tender submission", "bid preparation", "price bid"],
     "short_tender": ["short tender", "short term tender", "notice period", "limited tender"],
@@ -25,14 +28,12 @@ TOPIC_KEYWORDS = {
     "store_purchase_rules": [
         "store purchase", "store purchase rule", "cg store", "bhandar kray", "bhandar",
         "cg rules", "cg rule", "chhattisgarh", "छत्तीसगढ़", "भंडार क्रय",
-        "projector", "laptop", "ac", "air conditioner", "goods", "items", "furniture",
+        "projector", "laptop", "ac", "air conditioner", "furniture",
         "computer", "printer", "vehicle", "equipment",
-        "procurement", "purchase", "tender", "limit", "threshold", "committee",
-        "limited tender", "open tender", "single tender", "direct purchase",
-        "emd", "earnest money", "emand", "bid security",
+        "committee", "limited tender", "open tender", "single tender", "direct purchase",
         "local purchase", "lpc", "lpc committee", "rate contract",
         "repeat order", "inspection", "payment", "penalty", "preference",
-        "msme", "startup", "sc st", "obc", "handicraft", "handloom",
+        "startup", "sc st", "obc", "handicraft", "handloom",
         "क्रय", "खरीद", "निविदा", "सीमा", "सममिति", "भुगतान", "जुर्माना",
     ],
 }
@@ -40,16 +41,16 @@ TOPIC_KEYWORDS = {
 TOPIC_BOOSTS = {
     "emd": 25,
     "gfr": 20,
-    "gem": 15,
+    "gem": 20,
     "cvc": 15,
-    "registration": 12,
-    "dsc": 10,
-    "bid_submission": 18,
+    "registration": 45,
+    "dsc": 15,
+    "bid_submission": 20,
     "short_tender": 10,
     "service_procurement": 12,
     "msme": 15,
     "faq": 8,
-    "store_purchase_rules": 50,
+    "store_purchase_rules": 25,
 }
 
 COMMON_QUERY_NORMALIZATIONS = {

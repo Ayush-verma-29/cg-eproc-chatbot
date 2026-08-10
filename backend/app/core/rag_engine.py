@@ -827,7 +827,7 @@ class RAGEngine:
         # ────────────────────────────────────────────────────────────────────────
 
 
-        has_budget_signal = any(w in q_lower for w in ["lakh", "lakhs", "lac", "lacs", "budget", "cost", "rupees", "rs", "₹", "price", "kharidna", "purchase", "need", "chahiye", "requirement", "require"])
+        has_budget_signal = any(w in q_lower for w in ["lakh", "lakhs", "lac", "lacs", "budget", "cost", "rupees", "rs", "₹", "price", "kharidna", "purchase", "need", "chahiye", "requirement", "require", "buy", "buying", "procure", "procuring", "order"])
 
         # Also require at least one explicit purchase-action word alongside a budget signal
         # to prevent pure "what is X rate" or "what is X process" queries from matching.

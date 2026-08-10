@@ -9,6 +9,29 @@ STOPWORDS = {
     "rules/sections", "related", "document", "documents", "reference"
 }
 
+# Domain Centroid Definitions
+DOMAIN_PORTAL_OPERATIONS = "PORTAL_OPERATIONS"
+DOMAIN_CG_STATE_RULES = "CG_STATE_RULES"
+DOMAIN_CENTRAL_GFR_RULES = "CENTRAL_GFR_RULES"
+
+DOMAIN_PROTOTYPE_TEXTS = {
+    DOMAIN_PORTAL_OPERATIONS: [
+        "CHiPS vendor registration process online enrolment fee 500 DSC class 3 token CRN certificate PAN card step by step login user signup.",
+        "Online tender bid submission process price bid technical bid upload documents digital signature certificate verification.",
+        "EMD refund process online payment challan RTGS NEFT bank account refund non-L1 bidder L1 TIA contact.",
+        "System configuration Edge browser setup Java applet settings preferred system configuration for e-Procurement portal."
+    ],
+    DOMAIN_CG_STATE_RULES: [
+        "Chhattisgarh Bhandar Kray Niyam Store Purchase Rules Rule 4.3.2 Limited Tender 50000 300000 3 Lakh limit Rule 4.3.3 Open Tender above 3 Lakh.",
+        "Chhattisgarh State purchase preference local purchase committee LPC sanction authority DFP delegation of financial powers.",
+        "Commercial and store purchase rules Chhattisgarh Government tender committee rate contract repeat order inspection penalty."
+    ],
+    DOMAIN_CENTRAL_GFR_RULES: [
+        "General Financial Rules GFR 2017 GFR 2024 Rule 149 mandatory GeM portal procurement Rule 170 Earnest Money Deposit EMD rate 2 percent to 5 percent.",
+        "CVC vigilance guidelines anti corruption transparency in tenders Public Works procurement manual for works."
+    ]
+}
+
 # Domain topics for metadata-driven retrieval
 TOPIC_KEYWORDS = {
     "emd": ["emd", "earnest money", "bid security", "security deposit", "bidsecurity"],

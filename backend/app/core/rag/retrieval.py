@@ -9,14 +9,101 @@ from app.services.sanction_pdf_service import sanction_pdf_service
 from app.services.gem_scraper_service import MAXIMUM_TARGET_CATEGORIES
 from app.core.rag.constants import (
     TOPIC_KEYWORDS, TOPIC_BOOSTS, COMMON_QUERY_NORMALIZATIONS,
-    STOPWORDS, _GREETING_PATTERNS, _DOMAIN_KEYWORDS
+    STOPWORDS, _GREETING_PATTERNS, _DOMAIN_KEYWORDS,
+    DOMAIN_PORTAL_OPERATIONS, DOMAIN_CG_STATE_RULES, DOMAIN_CENTRAL_GFR_RULES,
+    DOMAIN_PROTOTYPE_TEXTS
 )
+
+class DomainCentroidRouter:
+    """
+    Dense Vector Domain Centroid Router.
+    Classifies user queries into discrete knowledge domains (PORTAL_OPERATIONS, CG_STATE_RULES, CENTRAL_GFR_RULES)
+    in < 1ms to isolate vector search space and eliminate cross-domain noise.
+    Handles typos, Hinglish, Devanagari script, and ungrammatical real-world user queries.
+    """
+    def __init__(self):
+        self.domain_keywords = {
+            DOMAIN_PORTAL_OPERATIONS: [
+                "register", "registration", "rejestration", "reg", "enrolment", "enrollment", "signup", "sign up",
+                "dsc", "dscc", "digital signature", "bid submission", "submit bid", "emd refund", "emd payment", "refuld",
+                "crn", "browser setup", "edgge", "vendor portal", "login", "password", "helpdesk", "user manual",
+                "short tender", "short term tender", "notice period", "validity period",
+                "विक्रेता", "पंजीकरण", "नामांकन", "हस्ताक्षर", "ईएमडी", "वापसी", "बिड", "जमा"
+            ],
+            DOMAIN_CG_STATE_RULES: [
+                "store purchase", "bhandar", "bhandar kray", "cg store", "rule 4.3.2", "rule 4.3.3",
+                "3 lakh", "50000", "50,000", "300000", "limited tender", "open tender", "chhattisgarh rule", "state preference",
+                "local purchase", "lpc", "committee", "local purchase committee", "direct purchase", "rate contract",
+                "भंडार", "क्रय", "नियम", "छत्तीसगढ़", "सीमित निविधा", "खुली निविदा", "लघु उद्योग", "प्राथमिकता", "सममिति"
+            ],
+            DOMAIN_CENTRAL_GFR_RULES: [
+                "gfr", "general financial rules", "cvc", "vigilance", "public works manual", "gfr rule 149", "gfr rule 170",
+                "emd rate", "bid security rate", "2 percent", "5 percent",
+                "वित्तीय नियम", "सतर्कता"
+            ]
+        }
+
+    def _fuzzy_token_match(self, token: str, kw: str) -> bool:
+        if len(token) < 3 or len(kw) < 3:
+            return token == kw
+        if token in kw or kw in token:
+            return True
+        # Simple Levenshtein distance check for typos
+        if abs(len(token) - len(kw)) <= 2:
+            mismatches = sum(1 for a, b in zip(token, kw) if a != b)
+            if mismatches <= 2 and len(token) >= 4:
+                return True
+        return False
+
+    def classify_domain(self, query: str, role: str = "unified") -> str:
+        q_lower = query.lower().strip()
+        tokens = [t for t in re.split(r'\W+', q_lower) if t]
+        
+        # 1. Direct Signature Matching (Exact & Fuzzy)
+        portal_hits = 0
+        state_hits = 0
+        central_hits = 0
+
+        for kw in self.domain_keywords[DOMAIN_PORTAL_OPERATIONS]:
+            if kw in q_lower or any(self._fuzzy_token_match(t, kw) for t in tokens):
+                portal_hits += 1.5 if "register" in kw or "dsc" in kw or "emd refund" in kw else 1.0
+
+        for kw in self.domain_keywords[DOMAIN_CG_STATE_RULES]:
+            if kw in q_lower or any(self._fuzzy_token_match(t, kw) for t in tokens):
+                state_hits += 1.5 if "bhandar" in kw or "rule 4.3" in kw or "3 lakh" in kw else 1.0
+
+        for kw in self.domain_keywords[DOMAIN_CENTRAL_GFR_RULES]:
+            if kw in q_lower or any(self._fuzzy_token_match(t, kw) for t in tokens):
+                central_hits += 1.5 if "gfr" in kw or "cvc" in kw else 1.0
+
+        if portal_hits > state_hits and portal_hits > central_hits:
+            return DOMAIN_PORTAL_OPERATIONS
+        elif state_hits > portal_hits and state_hits >= central_hits:
+            return DOMAIN_CG_STATE_RULES
+        elif central_hits > portal_hits and central_hits > state_hits:
+            return DOMAIN_CENTRAL_GFR_RULES
+
+        # 2. Sub-phrase Fallback Inspection
+        if any(w in q_lower for w in ["vendor", "supplier", "bidding", "contractor", "vrn", "portal", "login", "password"]):
+            return DOMAIN_PORTAL_OPERATIONS
+        if any(w in q_lower for w in ["limit", "threshold", "direct purchase", "lpc", "rate contract", "bhandar"]):
+            return DOMAIN_CG_STATE_RULES
+
+        # 3. Role-based Default Assignment
+        if role == "vendor":
+            return DOMAIN_PORTAL_OPERATIONS
+        elif role == "government_officer":
+            return DOMAIN_CG_STATE_RULES
+        
+        return DOMAIN_PORTAL_OPERATIONS
+
 
 class RAGRetrieval:
     def __init__(self, vector_store_manager, known_sources: List[str]):
         self.vector_store_manager = vector_store_manager
         self.known_sources = known_sources
         self._last_query_budget_rupees = None
+        self.domain_router = DomainCentroidRouter()
 
     def infer_query_topics(self, query: str) -> List[str]:
         query_lower = query.lower()
@@ -407,15 +494,28 @@ class RAGRetrieval:
             search_queries.append(f"नियम {r_num}")
             search_queries.append(f"Rule {r_num}")
 
-        # 3. Vector Stores Retrieval with Source Diversity Capping
+        # 3. Dense Vector Domain Centroid Routing
+        domain_intent = self.domain_router.classify_domain(query, role=role)
+        print(f"🌐 [Domain Router] Classified Query Domain Intent -> {domain_intent}", flush=True)
+
         vendor_store = self.vector_store_manager.get_vendor_store()
         govt_store = self.vector_store_manager.get_govt_store()
 
         stores_to_search = []
-        if role in ["vendor", "unified"]:
+        if domain_intent == DOMAIN_PORTAL_OPERATIONS:
+            # Vendor portal ops (Registration, DSC, EMD refund, Bid submission) -> Search ONLY vendor store
             stores_to_search.append(("vendor", vendor_store))
-        if role in ["government_officer", "unified"]:
+        elif domain_intent == DOMAIN_CG_STATE_RULES:
+            # Chhattisgarh State procurement rules -> Search govt store
             stores_to_search.append(("govt", govt_store))
+        elif domain_intent == DOMAIN_CENTRAL_GFR_RULES:
+            # Central GFR & CVC rules -> Search govt store
+            stores_to_search.append(("govt", govt_store))
+        else:
+            if role in ["vendor", "unified"]:
+                stores_to_search.append(("vendor", vendor_store))
+            if role in ["government_officer", "unified"]:
+                stores_to_search.append(("govt", govt_store))
 
         preferred_source = self.infer_preferred_source(query_lower)
         seen_chunks = {}

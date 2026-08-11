@@ -840,21 +840,22 @@ class RAGEngine:
             r')\b',
             re.IGNORECASE
         )
-        if _info_or_followup.search(q_lower):
+        is_gem_availability_query = any(w in q_lower for w in ["available", "availability", "check", "catalog"]) and any(cat in q_lower for cat in MAXIMUM_TARGET_CATEGORIES)
+        if _info_or_followup.search(q_lower) and not is_gem_availability_query:
             return None
         # ────────────────────────────────────────────────────────────────────────
 
 
-        has_budget_signal = any(w in q_lower for w in ["lakh", "lakhs", "lac", "lacs", "budget", "cost", "rupees", "rs", "₹", "price", "kharidna", "purchase", "need", "chahiye", "requirement", "require", "buy", "buying", "procure", "procuring", "order"])
+        has_budget_signal = any(w in q_lower for w in ["lakh", "lakhs", "lac", "lacs", "budget", "cost", "rupees", "rs", "₹", "price", "kharidna", "purchase", "need", "chahiye", "requirement", "require", "buy", "buying", "procure", "procuring", "order", "available", "availability", "gem"])
 
         # Also require at least one explicit purchase-action word alongside a budget signal
         # to prevent pure "what is X rate" or "what is X process" queries from matching.
-        _purchase_action = re.compile(r'\b(?:buy|buying|procure|procuring|order|ordering|kharidna|mangwana|chahiye|chahte|lena)\b', re.IGNORECASE)
+        _purchase_action = re.compile(r'\b(?:buy|buying|procure|procuring|order|ordering|kharidna|mangwana|chahiye|chahte|lena|available|availability|check)\b', re.IGNORECASE)
         if has_budget_signal and not _purchase_action.search(q_lower):
             # If the only budget signals are generic words like "price", "cost", "need", "requirement",
             # "require" without any explicit purchase-action word — treat as informational query.
             _weak_only_signals = {"price", "cost", "need", "chahiye", "requirement", "require"}
-            active_signals = [w for w in ["lakh", "lakhs", "lac", "lacs", "budget", "rupees", "rs", "₹", "kharidna"] if w in q_lower]
+            active_signals = [w for w in ["lakh", "lakhs", "lac", "lacs", "budget", "rupees", "rs", "₹", "kharidna", "available", "availability"] if w in q_lower]
             if not active_signals:  # only weak signals fired
                 return None
 
@@ -2520,7 +2521,8 @@ Hinglish:"""
             print(f"Error retrieving query sources for override: {e}")
             return {"sources": ["Admin Override"], "source_refs": [], "rule_citations": []}
 
-    def ask(self, question: str, role: str, session_id: Optional[str] = None) -> Dict:
+    def ask(self, question: str, role: str, session_id: Optional[str] = None,
+            conversation_history: Optional[List[Dict]] = None) -> Dict:
         self._last_query_budget_rupees = None
         if not self.is_initialized:
             self.initialize()
@@ -2594,9 +2596,40 @@ Hinglish:"""
                 english_query = question
             _timings["1_translate_query"] = time.time() - _t0
             
+            # Step 1.5: Pre-search query contextualization & GeM catalog budget check
+            effective_query = english_query
+            if conversation_history:
+                try:
+                    effective_query = self._contextualize_query(english_query, conversation_history)
+                except Exception as e:
+                    print(f" Pre-search contextualization error (ask): {e}")
+
+            gem_budget_response = self.evaluate_gem_budget_query(effective_query)
+            if gem_budget_response:
+                print("    [GeM Budget Engine] Returning GeM catalog breakdown & DFP sanction authority...")
+                final_gem_text = gem_budget_response
+                if detected_lang == "hi":
+                    try:
+                        final_gem_text = language_service.translate_to_hindi(gem_budget_response)
+                    except Exception:
+                        pass
+                elif detected_lang == "hi-Latn":
+                    try:
+                        final_gem_text = language_service.translate_to_hinglish(gem_budget_response)
+                    except Exception:
+                        pass
+                return {
+                    "answer": final_gem_text,
+                    "sources": ["GeM Public Catalog", "CG Store Purchase Rules"],
+                    "source_refs": [],
+                    "rule_citations": ["Rule 3.1.1", "Rule 4.7(अ)"],
+                    "detected_language": detected_lang,
+                    "role_used": role
+                }
+
             # Step 2: Search using English query
             _t0 = time.time()
-            chunks = self.retrieve_chunks(english_query, role, k=7, original_query=question, query_lang=detected_lang)
+            chunks = self.retrieve_chunks(effective_query, role, k=7, original_query=question, query_lang=detected_lang)
             _timings["2_retrieve_chunks"] = time.time() - _t0
             
             max_score = max((c.get("score", 0.0) for c in chunks), default=0.0)
@@ -2811,8 +2844,16 @@ Key GFR Rules (cite exactly): Rule 144=buying principles; Rule 149=GeM portal; R
             else:
                 formatted_prompt = prompt
 
+            # Pre-search query contextualization using conversation history
+            effective_query = english_query
+            if conversation_history:
+                try:
+                    effective_query = self._contextualize_query(english_query, conversation_history)
+                except Exception as e:
+                    print(f" Pre-search contextualization error (ask): {e}")
+
             # Check for GeM Budget & Catalog Feasibility Queries
-            gem_budget_response = self.evaluate_gem_budget_query(english_query)
+            gem_budget_response = self.evaluate_gem_budget_query(effective_query)
             if gem_budget_response:
                 print("    [GeM Budget Engine] Returning GeM catalog breakdown & DFP sanction authority...")
                 answer_raw = gem_budget_response
@@ -3002,42 +3043,29 @@ Key GFR Rules (cite exactly): Rule 144=buying principles; Rule 149=GeM portal; R
             if last_product:
                 break
 
-        # Use LLM to rewrite the query (short, fast call)
-        rewrite_prompt = f"""You are a search query rewriter. Given a conversation history and a follow-up question, rewrite the follow-up question into a self-contained English search query that can be understood without any prior context.
-
-Conversation History:
-{history_text}
-
-Follow-up Question: {question}
-
-Rewrite this as a clear, self-contained search query (1 sentence, English only, no explanation):"""
-        
-        try:
-            model_name = self.rewrite_llm.model if hasattr(self.rewrite_llm, "model") else getattr(getattr(self.rewrite_llm, "bound", None), "model", "")
-            is_mistral = "mistral" in model_name.lower()
-            if is_mistral:
-                rewrite_prompt_fmt = f"<s>[INST] {rewrite_prompt} [/INST]"
-            else:
-                rewrite_prompt_fmt = rewrite_prompt
-            
-            if self.llm and hasattr(self.llm, "invoke"):
-                rewritten = self.llm.invoke(rewrite_prompt_fmt).strip()
-            else:
-                rewritten = self.rewrite_llm.invoke(rewrite_prompt_fmt).strip()
-            # Clean up: remove quotes, extra newlines
-            rewritten = rewritten.strip('"\'').split('\n')[0].strip()
-            if rewritten and len(rewritten) > 5:
-                if last_product and last_product not in rewritten.lower():
-                    rewritten = f"{rewritten} {last_product}"
-                print(f"    Query rewritten: '{question}' -> '{rewritten}'")
-                return rewritten
-        except Exception as e:
-            print(f"    Query rewrite failed: {e}")
-        
+        # Fast heuristic product rewrite (instant sub-millisecond coreference resolution)
         if last_product and last_product not in question.lower():
             heuristic_rewrite = f"{question} {last_product}"
             print(f"    Query rewritten (heuristic): '{question}' -> '{heuristic_rewrite}'")
             return heuristic_rewrite
+
+        # Use LLM to rewrite complex follow-up queries if rewrite LLM is available
+        if self.rewrite_llm or self.llm:
+            try:
+                llm_to_use = self.rewrite_llm if self.rewrite_llm else self.llm
+                rewrite_prompt = f"""Given conversation history:
+{history_text}
+
+Rewrite follow-up question: '{question}' into a self-contained search query (1 sentence, English only):"""
+                rewritten = llm_to_use.invoke(rewrite_prompt).strip()
+                rewritten = rewritten.strip('"\'').split('\n')[0].strip()
+                if rewritten and len(rewritten) > 5:
+                    if last_product and last_product not in rewritten.lower():
+                        rewritten = f"{rewritten} {last_product}"
+                    print(f"    Query rewritten (LLM): '{question}' -> '{rewritten}'")
+                    return rewritten
+            except Exception as e:
+                print(f"    LLM query rewrite failed: {e}")
 
         return question
 

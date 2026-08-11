@@ -17,6 +17,10 @@ from app.core.language import language_service
 from app.services.gem_catalog_db import gem_catalog_db
 from app.services.sanction_pdf_service import sanction_pdf_service
 from app.services.gem_scraper_service import MAXIMUM_TARGET_CATEGORIES
+from app.core.rag.retrieval import (
+    DomainCentroidRouter,
+    DOMAIN_PORTAL_OPERATIONS, DOMAIN_CG_STATE_RULES, DOMAIN_CENTRAL_GFR_RULES
+)
 
 
 
@@ -92,6 +96,16 @@ COMMON_QUERY_NORMALIZATIONS = {
     "courruption": "corruption",
     "coruption": "corruption",
     "corrupcion": "corruption",
+    "rejestration": "registration",
+    "regestration": "registration",
+    "purosess": "process",
+    "prosess": "process",
+    "vandor": "vendor",
+    "vender": "vendor",
+    "dscc": "dsc",
+    "tokkan": "token",
+    "edgge": "edge",
+    "refuld": "refund",
 }
 
 # ---------------------------------------------------------------------------
@@ -423,6 +437,7 @@ class SarvamLLM:
 class RAGEngine:
     def __init__(self):
         self.vector_store_manager = VectorStoreManager()
+        self.domain_router = DomainCentroidRouter()
         self.llm = None
         self.rewrite_llm = None
         self.is_initialized = False
@@ -548,6 +563,9 @@ class RAGEngine:
             "chips bid submission manual english": "CHiPS_Bid_Submission_Manual_English.pdf",
             "bid submission manual english": "CHiPS_Bid_Submission_Manual_English.pdf",
             "bid submission manual": "CHiPS_Bid_Submission_Manual_English.pdf",
+            "vendor registration process": "CHiPS_Vendor_Registration_Manual_English.pdf",
+            "vendor registration": "CHiPS_Vendor_Registration_Manual_English.pdf",
+            "registration process": "CHiPS_Vendor_Registration_Manual_English.pdf",
             "vendor registration manual": "CHiPS_Vendor_Registration_Manual_English.pdf",
             "customer reference number guide": "CRN_Customer_Reference_Number_Guide.pdf",
             "crn guide": "CRN_Customer_Reference_Number_Guide.pdf",
@@ -1924,13 +1942,30 @@ Hinglish:"""
         orig_lower = original_query.lower() if original_query else query_lower
         combined_query_lower = f"{query_lower} {orig_lower}"
         # Intent classification for unified mode
+        
         # In unified mode, always search both vendor and government databases for maximum coverage
         if role == "unified":
             print("    Unified mode: searching both vendor and government databases")
 
-        # Always search both vendor and govt stores (Option D — unified mode)
+        # 2. DENSE VECTOR DOMAIN CENTROID ROUTER — Domain Isolation
+        domain_intent = self.domain_router.classify_domain(combined_query_lower, role=role)
+        print(f"    [Domain Router] Classified Query Domain Intent -> {domain_intent}", flush=True)
+
         vendor_store = self.vector_store_manager.get_vendor_store()
         govt_store = self.vector_store_manager.get_govt_store()
+        
+        stores_to_search = []
+        if domain_intent == DOMAIN_PORTAL_OPERATIONS:
+            stores_to_search = [("vendor", vendor_store)]
+        elif domain_intent in [DOMAIN_CG_STATE_RULES, DOMAIN_CENTRAL_GFR_RULES]:
+            stores_to_search = [("govt", govt_store)]
+        else:
+            if role == "vendor":
+                stores_to_search = [("vendor", vendor_store)]
+            elif role == "government_officer":
+                stores_to_search = [("govt", govt_store)]
+            else:
+                stores_to_search = [("vendor", vendor_store), ("govt", govt_store)]
 
         preferred_source = self.infer_preferred_source(combined_query_lower)
         if preferred_source:

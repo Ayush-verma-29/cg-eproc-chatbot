@@ -3032,13 +3032,22 @@ Key GFR Rules (cite exactly): Rule 144=buying principles; Rule 149=GeM portal; R
         history_text = "\n".join(context_lines)
         
         # Heuristic: extract active product category from recent conversation history
+        # (Uses strict word boundary matching to prevent short words like 'pen' from matching inside 'open' or 'depends')
         last_product = None
         for turn in reversed(conversation_history[-3:]):
-            turn_text = f"{turn.get('question', '')} {turn.get('answer', '')}".lower()
-            for cat in MAXIMUM_TARGET_CATEGORIES:
-                cat_lower = cat.lower()
-                if (cat_lower in turn_text or cat_lower.rstrip('s') in turn_text) and cat_lower not in STOPWORDS:
-                    last_product = cat_lower
+            q_text = turn.get("question", "").lower()
+            a_text = turn.get("answer", "").lower()
+            for text_to_check in [q_text, a_text]:
+                for cat in MAXIMUM_TARGET_CATEGORIES:
+                    cat_lower = cat.lower()
+                    if cat_lower in STOPWORDS or len(cat_lower) < 3:
+                        continue
+                    singular_cat = cat_lower.rstrip('s') if (cat_lower.endswith('s') and len(cat_lower) > 3) else cat_lower
+                    pattern = rf'\b(?:{re.escape(cat_lower)}|{re.escape(singular_cat)})\b'
+                    if re.search(pattern, text_to_check):
+                        last_product = singular_cat
+                        break
+                if last_product:
                     break
             if last_product:
                 break

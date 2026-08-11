@@ -2990,6 +2990,18 @@ Key GFR Rules (cite exactly): Rule 144=buying principles; Rule 149=GeM portal; R
             context_lines.append(f"A (summary): {a[:200]}...")
         history_text = "\n".join(context_lines)
         
+        # Heuristic: extract active product category from recent conversation history
+        last_product = None
+        for turn in reversed(conversation_history[-3:]):
+            turn_text = f"{turn.get('question', '')} {turn.get('answer', '')}".lower()
+            for cat in MAXIMUM_TARGET_CATEGORIES:
+                cat_lower = cat.lower()
+                if (cat_lower in turn_text or cat_lower.rstrip('s') in turn_text) and cat_lower not in STOPWORDS:
+                    last_product = cat_lower
+                    break
+            if last_product:
+                break
+
         # Use LLM to rewrite the query (short, fast call)
         rewrite_prompt = f"""You are a search query rewriter. Given a conversation history and a follow-up question, rewrite the follow-up question into a self-contained English search query that can be understood without any prior context.
 
@@ -3015,11 +3027,18 @@ Rewrite this as a clear, self-contained search query (1 sentence, English only, 
             # Clean up: remove quotes, extra newlines
             rewritten = rewritten.strip('"\'').split('\n')[0].strip()
             if rewritten and len(rewritten) > 5:
+                if last_product and last_product not in rewritten.lower():
+                    rewritten = f"{rewritten} {last_product}"
                 print(f"    Query rewritten: '{question}' -> '{rewritten}'")
                 return rewritten
         except Exception as e:
             print(f"    Query rewrite failed: {e}")
         
+        if last_product and last_product not in question.lower():
+            heuristic_rewrite = f"{question} {last_product}"
+            print(f"    Query rewritten (heuristic): '{question}' -> '{heuristic_rewrite}'")
+            return heuristic_rewrite
+
         return question
 
     def ask_stream(self, question: str, role: str, session_id: Optional[str] = None,
@@ -3060,9 +3079,17 @@ Rewrite this as a clear, self-contained search query (1 sentence, English only, 
         print(f" Original Question (stream): {question[:80]}...")
         print(f" Role: {role} |  Language: {detected_lang}")
 
-        # Check GeM Budget & Catalog Feasibility Queries
+        # Pre-search query contextualization using conversation history
+        effective_query = question
+        if conversation_history:
+            try:
+                effective_query = self._contextualize_query(question, conversation_history)
+            except Exception as e:
+                print(f" Pre-search contextualization error: {e}")
+
+        # Check GeM Budget & Catalog Feasibility Queries using contextualized query
         self._last_scraping_triggered = False
-        gem_budget_response = self.evaluate_gem_budget_query(question)
+        gem_budget_response = self.evaluate_gem_budget_query(effective_query)
         if gem_budget_response:
             print("    [GeM Budget Engine] Returning GeM catalog breakdown & DFP sanction authority (stream)...")
             yield {

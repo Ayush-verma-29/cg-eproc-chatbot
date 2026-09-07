@@ -1,0 +1,424 @@
+[
+  {
+    "id": "emd_rate",
+    "description": "EMD rate percentage guidelines under GFR Rule 170 and CG Store Purchase Rules",
+    "match": {
+      "any_of": [
+        "emd",
+        "earnest money",
+        "bid security"
+      ],
+      "require_any": [
+        "rate",
+        "percentage",
+        "how much",
+        "percent",
+        "amount",
+        "fee",
+        "kitna",
+        "dar"
+      ]
+    },
+    "match_exact": [
+      "emd rate",
+      "emd percentage",
+      "what is emd rate",
+      "how much emd"
+    ],
+    "answer": "### Earnest Money Deposit (EMD) / Bid Security Rate Guidelines\n\n#### Standard EMD Rates\n- **Rate Range:** EMD / Bid Security is typically fixed between **2% to 5%** (commonly **2% to 3%**) of the total estimated value of the tender/procurement.\n- **Exact Rate:** The exact percentage or fixed amount is specified by the Tender Inviting Authority (TIA) in Section I (Notice Inviting Tender / NIT) of the respective tender document.\n\n#### Mandatory Exemptions (No EMD Required)\n- **Micro & Small Enterprises (MSEs) / MSMEs:** Exempted from paying EMD upon submitting valid Udyam Registration Certificate.\n- **Startups:** Exempted as recognized by Department for Promotion of Industry and Internal Trade (DPIIT).\n- **NSIC / Government Registered Units:** Exempted under relevant Central/State purchase preference rules.\n\n#### Payment Mode\n- EMD can be paid online via Net Banking / RTGS / NEFT / Payment Gateway on the e-Procurement portal, or via Bank Guarantee (BG) for higher value tenders.",
+    "sources": [
+      "FAQ_CHiPS_Online_EMD_V2.0.pdf",
+      "store purchase rule cg hindi.pdf"
+    ],
+    "source_pages": {
+      "FAQ_CHiPS_Online_EMD_V2.0.pdf": [
+        1,
+        5
+      ],
+      "store purchase rule cg hindi.pdf": [
+        14,
+        18
+      ]
+    },
+    "rule_citations": [
+      "GFR Rule 170",
+      "CG Store Purchase Rule 4.7"
+    ]
+  },
+  {
+    "id": "vendor_registration",
+    "description": "Vendor/contractor registration process on eproc.cgstate.gov.in",
+    "match": {
+      "any_of": [
+        "registration",
+        "contractor",
+        "vendor",
+        "signup"
+      ],
+      "require_any": [
+        "process",
+        "step by step",
+        "batao",
+        "documents",
+        "validity",
+        "period",
+        "register",
+        "how to",
+        "signup",
+        "new vendor"
+      ]
+    },
+    "match_exact": [
+      "vendor registration process",
+      "vendor registration",
+      "contractor registration process"
+    ],
+    "answer": "### Vendor Registration Process / विक्रेता पंजीकरण (eproc.cgstate.gov.in)\n\n#### Overview & Guidelines / ई-प्रोक्योरमेंट पोर्टल\n- **Portal Link:** [eproc.cgstate.gov.in](https://eproc.cgstate.gov.in)\n- **Advance Enrolment:** Complete enrolment at least **4 days** before bid submission to avoid last-minute delays.\n- **Bank Account Accuracy:** Ensure accurate bank account details during registration for EMD/Bid Security refund processing.\n\n#### Fees & Validity\n- **One-time Online Enrolment Fee:** ₹500/-\n- **Annual Renewal Fee:** ₹100/- for each subsequent year.\n\n#### Required Documents & Prerequisites\n- Valid **PAN Card**\n- **CRN Certificate** (scanned copy for Vendor Class A, B, C, or D)\n- **Class 3 Digital Signature Certificate (DSC)** with USB Token\n- GSTIN, Bank Solvency, and official email/mobile contact details\n\n#### Step-by-Step Registration Steps\n1. Visit **eproc.cgstate.gov.in** and click on **New User / Register**.\n2. If registered with PWD, enter registered PAN to auto-populate previously registered data.\n3. Enter all required business coordinates, GST, and bank details, then click **Save Next**.\n4. Upload scanned **CRN Certificate** and required attachments.\n5. Select and link your **Class 3 Digital Signature Certificate (DSC)**.\n6. Accept the terms and conditions by checking the tick boxes and click **Accept**.\n7. Your official **Vendor Registration Number (VRN)** will be generated and displayed in red.\n\n#### System Integrator & Helpdesk Contact\n- **M/s Mjunction Services Limited**, Raipur 492 001\n- **Toll-Free Support:** 1800 419 9140 | **Email:** helpdesk.cgeproc@mjunction.in",
+    "sources": [
+      "CHiPS_Vendor_Registration_Manual_English.pdf",
+      "Guidelines_To_Bidders_EPS_v1.6.pdf"
+    ],
+    "source_pages": {
+      "CHiPS_Vendor_Registration_Manual_English.pdf": [
+        1,
+        3,
+        13
+      ],
+      "Guidelines_To_Bidders_EPS_v1.6.pdf": [
+        3
+      ]
+    },
+    "rule_citations": [
+      "Rule 4.3.2",
+      "Rule 4.3.3"
+    ]
+  },
+  {
+    "id": "bid_submission",
+    "description": "Online bid / tender submission process on eproc.cgstate.gov.in",
+    "match": {
+      "any_of": [
+        "bid",
+        "tender",
+        "submission"
+      ],
+      "require_any": [
+        "process",
+        "how to submit",
+        "two-bid",
+        "two bid",
+        "cover"
+      ]
+    },
+    "match_exact": [],
+    "answer": "### Online Bid Submission Process / ऑनलाइन निविदा जमा करने की प्रक्रिया (Two-Bid System)\n\nUnder Chhattisgarh e-Procurement Portal guidelines, online bid submission under the two-bid system (Technical Cover-1 & Financial BOQ Cover-2) follows these steps:\n\n1. **Class 3 DSC Registration:** Ensure your valid Class 3 Digital Signature Certificate (DSC) USB Token is connected and PKI drivers are installed.\n2. **Search Active Tenders:** Log in to [eproc.cgstate.gov.in](https://eproc.cgstate.gov.in), search active tender by Tender ID/Department, and click **Enroll/Participate**.\n3. **Pay Tender Fee & EMD:** Pay online tender fee and EMD (or upload MSME / Startup Exemption Certificate / e-Bank Guarantee).\n4. **Upload Technical Bid (Cover-1):** Upload scanned copies of required technical documents (PAN, GSTIN, Solvency, CRN) in PDF format.\n5. **Upload Price Bid (Cover-2):** Fill the online Financial Schedule / BOQ price quotes.\n6. **Sign & Submit:** Encrypt and digitally sign all bid documents using your Class 3 DSC, click **Final Submit**, and download the official **Acknowledgement Receipt**.",
+    "sources": [
+      "CHiPS_Bid_Submission_Manual_English.pdf",
+      "Guidelines_To_Bidders_EPS_v1.6.pdf"
+    ],
+    "source_pages": {
+      "CHiPS_Bid_Submission_Manual_English.pdf": [
+        1,
+        5,
+        12
+      ],
+      "Guidelines_To_Bidders_EPS_v1.6.pdf": [
+        5
+      ]
+    },
+    "rule_citations": [
+      "Rule 4.3.3"
+    ]
+  },
+  {
+    "id": "goods_procurement",
+    "description": "General government goods/store purchase and GeM procurement process",
+    "match": {
+      "any_of": [
+        "saman",
+        "goods",
+        "store",
+        "items"
+      ],
+      "require_any": [
+        "process",
+        "kharidne",
+        "procurement",
+        "purchase"
+      ]
+    },
+    "match_exact": [],
+    "answer": "### General Government Procurement Process / सरकारी कार्यालयों में क्रय प्रक्रिया\n\nUnder Chhattisgarh Store Purchase Rules and GFR 2017, government procurement follows these standard sequential steps:\n\n1. **Requirement Identification & Specs:** The department defines the required items, quantity, technical specifications, and confirms budget availability.\n2. **Administrative & Financial Sanction:** Approval is obtained from the Competent Authority / HOD as per Delegation of Financial Powers (DFP).\n3. **GeM Mandatory Procurement (Rule 149 GFR):**\n   - **Direct Purchase (Up to ₹25,000):** Direct purchase from any L1 seller on GeM.\n   - **L1 Comparison (₹25,000 to ₹5 Lakh):** Compare prices among at least 3 L1 sellers on GeM.\n   - **Custom Bid / RA (Above ₹5 Lakh):** Mandatory online bidding or Reverse Auction on GeM.\n4. **e-Tendering on eproc.cgstate.gov.in:** For non-GeM items or custom work tenders, Open e-Tenders must be published on the Chhattisgarh e-Procurement Portal.\n5. **Two-Bid Evaluation & Contract Award:** Technical and financial bids are evaluated to select the L1 bidder and issue the Supply Order / Agreement.",
+    "sources": [
+      "store purchase rule cg hindi.pdf",
+      "GeM Procurement Guidelines.pdf"
+    ],
+    "source_pages": {
+      "store purchase rule cg hindi.pdf": [
+        4,
+        12
+      ],
+      "GeM Procurement Guidelines.pdf": [
+        1
+      ]
+    },
+    "rule_citations": [
+      "Rule 149 GFR",
+      "Rule 4.3.2"
+    ]
+  },
+  {
+    "id": "dsc_digital_signature",
+    "description": "DSC / Digital Signature Certificate requirements for portal use",
+    "match": {
+      "any_of": [
+        "dsc",
+        "digital signature",
+        "token",
+        "driver",
+        "browser"
+      ],
+      "require_any": []
+    },
+    "match_exact": [],
+    "answer": "A Class 3 Digital Signature Certificate (DSC) with USB Token and registered PKI drivers is mandatory for vendor signup, portal authentication, and submitting online technical/financial bids on eproc.cgstate.gov.in. Class 2 DSC is not accepted for tender submission.",
+    "sources": [
+      "Guidelines_To_Bidders_EPS_v1.6.pdf",
+      "EDGE_Browser_Setup_V1.0.pdf"
+    ],
+    "source_pages": {
+      "Guidelines_To_Bidders_EPS_v1.6.pdf": [
+        2,
+        4
+      ],
+      "EDGE_Browser_Setup_V1.0.pdf": [
+        1
+      ]
+    },
+    "rule_citations": [
+      "Rule 4.3.1"
+    ]
+  },
+  {
+    "id": "emd_bank_guarantee",
+    "description": "EMD / Earnest Money Deposit / Bank Guarantee rules and exemptions",
+    "match": {
+      "any_of": [
+        "emd",
+        "bg",
+        "bank guarantee",
+        "refund",
+        "fee waiver"
+      ],
+      "require_any": []
+    },
+    "match_exact": [],
+    "answer": "### Earnest Money Deposit (EMD) / Bid Security & Refund Guidelines\n\nUnder Rule 170 GFR 2017 and Chhattisgarh e-Procurement rules:\n- **Standard EMD Rate:** Earnest Money Deposit (EMD) is calculated at **2% to 5%** of the estimated tender value.\n- **MSME / Startup Exemption:** Micro & Small Enterprises (MSEs / MSME) registered with Udyam / NSIC and recognized Startups are granted **100% EMD Exemption** upon uploading valid certificate.\n- **Payment Gateway:** EMD can be paid online via Portal Payment Gateway (Net Banking, RTGS/NEFT) or electronic Bank Guarantee (e-BG).\n- **EMD Refund for Unsuccessful Bidders:** EMD of unsuccessful bidders is automatically refunded to their registered bank account within 1 to 2 business days after technical/financial evaluation.",
+    "sources": [
+      "EMD_CHALLAN_PAYMENT_V1.0.pdf",
+      "Online_EMD_Refund_Notice.pdf"
+    ],
+    "source_pages": {
+      "EMD_CHALLAN_PAYMENT_V1.0.pdf": [
+        1,
+        5
+      ],
+      "Online_EMD_Refund_Notice.pdf": [
+        1
+      ]
+    },
+    "rule_citations": [
+      "Rule 170 GFR",
+      "Rule 153 GFR"
+    ]
+  },
+  {
+    "id": "helpdesk_contact",
+    "description": "Portal helpdesk contact information for M/s Mjunction Services",
+    "match": {
+      "any_of": [
+        "helpdesk",
+        "contact",
+        "support",
+        "phone"
+      ],
+      "require_any": []
+    },
+    "match_exact": [],
+    "answer": "For portal helpdesk assistance, contact M/s Mjunction Services Limited, Raipur at Toll Free 1800 419 9140 or Email helpdesk.cgeproc@mjunction.in.",
+    "sources": [
+      "CHiPS_Vendor_Registration_Manual_English.pdf"
+    ],
+    "source_pages": {
+      "CHiPS_Vendor_Registration_Manual_English.pdf": [
+        15
+      ]
+    },
+    "rule_citations": []
+  },
+  {
+    "id": "blacklist_debarment",
+    "description": "Vendor blacklisting and debarment under CG Store Purchase Rules",
+    "match": {
+      "any_of": [
+        "blacklist",
+        "debar",
+        "debarment"
+      ],
+      "require_any": []
+    },
+    "match_exact": [],
+    "answer": "Vendors submitting fraudulent documents or violating procurement code of integrity are subject to blacklisting and debarment for up to 2 years under CG Store Purchase Rules.",
+    "sources": [
+      "store purchase rule cg hindi.pdf"
+    ],
+    "source_pages": {
+      "store purchase rule cg hindi.pdf": [
+        18
+      ]
+    },
+    "rule_citations": [
+      "Rule 175 GFR"
+    ]
+  },
+  {
+    "id": "l1_evaluation_price_pref",
+    "description": "L1 bidder financial evaluation, 15% local MSE price preference, and PAC rules",
+    "match": {
+      "any_of": [
+        "l1",
+        "l-1",
+        "price preference",
+        "mse",
+        "pac",
+        "proprietary"
+      ],
+      "require_any": [
+        "evaluation",
+        "calculation",
+        "preference",
+        "15%",
+        "calculate",
+        "rule"
+      ]
+    },
+    "match_exact": [],
+    "answer": "### L1 Bidder Evaluation & Price Preference Rules\n- **L1 Determination:** The L1 bidder (Lowest Qualified Bidder) is calculated during financial evaluation based on the total lowest price quote in Cover-2 BOQ.\n- **15% Local MSE Price Preference:** Under Chhattisgarh Store Purchase Rules, local MSEs quoted within L1 + 15% price band are allowed to match the L1 price to receive purchase preference.\n- **Proprietary Article Certificate (PAC):** Single-brand PAC procurement is permitted under GFR Rule 166 by uploading a PAC signed by the competent authority.",
+    "sources": [
+      "store purchase rule cg hindi.pdf",
+      "GeM Procurement Guidelines.pdf"
+    ],
+    "source_pages": {
+      "store purchase rule cg hindi.pdf": [
+        14
+      ]
+    },
+    "rule_citations": [
+      "Rule 153 GFR",
+      "Rule 166 GFR"
+    ]
+  },
+  {
+    "id": "emd_refund_exemption_rules",
+    "description": "MSME EMD exemption and refund timeline for unsuccessful bidders",
+    "match": {
+      "any_of": [
+        "exemption",
+        "refund",
+        "unsuccessful"
+      ],
+      "require_any": []
+    },
+    "match_exact": [],
+    "answer": "### EMD Exemption & Refund Rules for Bidders\n- **MSME / Startup Exemption:** Micro and Small Enterprises (MSEs) registered with Udyam / NSIC and recognized Startups are granted 100% EMD exemption upon uploading valid certificate.\n- **Refund Timeline:** EMD of unsuccessful bidders is automatically refunded to their registered bank account within 1 to 2 business days after technical/financial evaluation approval.",
+    "sources": [
+      "Online_EMD_Refund_Notice.pdf",
+      "EMD_CHALLAN_PAYMENT_V1.0.pdf"
+    ],
+    "source_pages": {
+      "Online_EMD_Refund_Notice.pdf": [
+        1
+      ]
+    },
+    "rule_citations": [
+      "Rule 170 GFR"
+    ]
+  },
+  {
+    "id": "performance_security_pbg_rules",
+    "description": "Performance Security Deposit PBG requirement after contract award",
+    "match": {
+      "any_of": [
+        "performance security",
+        "pbg",
+        "security deposit"
+      ],
+      "require_any": []
+    },
+    "match_exact": [],
+    "answer": "### Performance Security Deposit (PBG) Requirements\n- **Percentage Rate:** The successful L1 bidder must submit a Performance Security Deposit (PBG) of 3% to 5% of the total contract value.\n- **Timeline:** Must be submitted within 15 days of receiving the Award of Contract (AOC) / Letter of Intent (LOI) in the form of e-Bank Guarantee or Demand Draft.",
+    "answer_hinglish": "### Performance Security Deposit (PBG) Requirements\n- **Percentage Rate:** Successful L1 bidder ko total contract value ka **3% se 5%** Performance Security Deposit (PBG) submit karna hoga.\n- **Timeline:** Award of Contract (AOC) / Letter of Intent (LOI) milne ke **15 din ke bheetar** ise e-Bank Guarantee ya Demand Draft ke roop me jama karna hoga.",
+    "answer_hindi": "### कार्य निष्पादन सुरक्षा (PBG) नियम\n- **प्रतिशत दर:** सफल L1 बोलीदाता को कुल अनुबंध मूल्य का **3% से 5%** कार्य निष्पादन सुरक्षा (PBG) जमा करना होगा।\n- **समय-सीमा:** अनुबंध पुरस्कार (AOC) / आशय पत्र (LOI) प्राप्त होने के **15 दिनों के भीतर** जमा करना आवश्यक है।",
+    "sources": [
+      "store purchase rule cg hindi.pdf"
+    ],
+    "source_pages": {
+      "store purchase rule cg hindi.pdf": [
+        16
+      ]
+    },
+    "rule_citations": [
+      "Rule 171 GFR"
+    ]
+  },
+  {
+    "id": "bid_withdrawal_corrigendum_rules",
+    "description": "Bid withdrawal, modification rules, and date extension corrigendum",
+    "match": {
+      "any_of": [
+        "withdraw",
+        "modify",
+        "corrigendum"
+      ],
+      "require_any": []
+    },
+    "match_exact": [],
+    "answer": "### Bid Modification, Withdrawal & Corrigendum Guidelines\n- **Bid Withdrawal & Modification:** A bidder can modify or withdraw their submitted online bid freely on eproc.cgstate.gov.in prior to the bid closing deadline date and time.\n- **Corrigendum Check:** Any date extension or tender specification change is published under the 'Corrigendum' tab on the portal dashboard.",
+    "sources": [
+      "Guidelines_To_Bidders_EPS_v1.6.pdf"
+    ],
+    "source_pages": {
+      "Guidelines_To_Bidders_EPS_v1.6.pdf": [
+        8
+      ]
+    },
+    "rule_citations": [
+      "Rule 160 GFR"
+    ]
+  },
+  {
+    "id": "invalid_document_format",
+    "description": "Consequences of uploading incorrect or invalid bid document formats",
+    "match": {
+      "any_of": [
+        "format",
+        "incorrect",
+        "invalid document"
+      ],
+      "require_any": []
+    },
+    "match_exact": [],
+    "answer": "If incorrect or invalid technical document formats are uploaded during online submission, the technical bid is liable for rejection during technical bid evaluation.",
+    "sources": [
+      "Guidelines_To_Bidders_EPS_v1.6.pdf"
+    ],
+    "source_pages": {
+      "Guidelines_To_Bidders_EPS_v1.6.pdf": [
+        6
+      ]
+    },
+    "rule_citations": [
+      "Rule 4.3.3"
+    ]
+  }
+]

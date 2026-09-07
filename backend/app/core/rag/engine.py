@@ -571,12 +571,27 @@ class RAGEngine:
 
         lang_instruction = "Language Instruction: Respond in Hindi (Devanagari script).\n" if detected_lang == "hi" else ("Language Instruction: Respond in Hinglish (Roman script).\n" if detected_lang == "hi-Latn" else "Language Instruction: Respond in English.\n")
 
+        glossary_context = (
+            "Standard Procurement Acronyms & Grounding:\n"
+            "- EMD: Earnest Money Deposit (अमानत राशि / बयाना राशि) — bid security submitted by bidders, typically 2% to 5% of estimated tender value under Rule 170 GFR. MSEs/Startups are exempt.\n"
+            "- PBG / SD: Performance Bank Guarantee / Security Deposit (typically 3% to 5% of contract value under Rule 171 GFR).\n"
+            "- DSC: Digital Signature Certificate (Class 3 DSC with USB token required for portal bidding).\n"
+            "- GFR: General Financial Rules (GFR 2017).\n"
+            "- GeM: Government e-Marketplace (Rule 149 GFR).\n"
+            "- NIT: Notice Inviting Tender.\n"
+            "- BOQ: Bill of Quantities (Financial/Price Schedule).\n"
+            "- CRN: Common Registration Number / Contractor Registration Number.\n"
+            "- TIA: Tender Inviting Authority.\n"
+            "- L1: Lowest evaluated responsive bidder.\n"
+        )
+
         full_prompt = (
             f"{system_prompt}\n\n"
             f"{lang_instruction}"
             f"{formatting_instructions}\n"
+            f"Domain Terminology Reference:\n{glossary_context}\n"
             f"{history_block}\n"
-            f"Context:\n{context}\n\n"
+            f"Context Documents:\n{context}\n\n"
             f"User Question: {english_query}\n\nAnswer:"
         )
         t_stage4_dur = time.time() - t_stage4_start

@@ -14,9 +14,12 @@ build/
 
 # Local databases and runtime data
 backend/db/
-backend/data/
+backend/data/*
 *.db
 *.sqlite
+!backend/data/overrides.json
+!backend/data/admin_config.json
+!backend/data/gem_catalog.db
 chroma_vendor/
 chroma_govt/
 

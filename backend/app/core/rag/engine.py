@@ -614,6 +614,9 @@ class RAGEngine:
             else:
                 yield {"type": "token", "text": chunk}
 
+        if not answer_started and prefix_buffer:
+            yield {"type": "token", "text": prefix_buffer}
+
         t_stage5_dur = time.time() - t_stage5_start
         _timings["5_llm_generation"] = t_stage5_dur
 

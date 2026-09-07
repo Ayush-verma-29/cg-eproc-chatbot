@@ -38,7 +38,7 @@ def _extract_final_answer(reasoning: str) -> str:
             after = reasoning.split(marker)[-1].strip()
             # Keep only the first clean paragraph (stop at double newline)
             first_para = after.split("\n\n")[0].strip()
-            if first_para and len(first_para) > best:
+            if first_para and len(first_para) > len(best):
                 best = first_para
 
     if best and len(best) > 10:

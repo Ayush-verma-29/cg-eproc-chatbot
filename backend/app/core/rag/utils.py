@@ -346,12 +346,16 @@ def is_off_topic(question: str) -> bool:
     if not question:
         return False
     q_lower = question.lower()
-    off_topic_keywords = [
-        "joke", "cricket", "binary search tree", "python code",
-        "weather", "recipe", "movie", "song", "football"
+    off_topic_patterns = [
+        r"\b(?:joke|jokes|chutkula)\b",
+        r"\b(?:cricket|ipl|football|hockey|tennis|badminton|fifa|match score)\b",
+        r"\b(?:python|javascript|java|c\+\+|typescript|golang|rust|html|css|sql)\b",
+        r"\b(?:binary search|quicksort|mergesort|algorithm|leetcode|fibonacci|recursion)\b",
+        r"\b(?:recipe|cooking|weather|movie|cinema|song|lyrics|horoscope|astrology)\b",
+        r"\b(?:write code|programming|coding|function for|script for)\b",
     ]
     from app.core.rag.constants import _DOMAIN_KEYWORDS
-    if any(kw in q_lower for kw in off_topic_keywords):
+    if any(re.search(p, q_lower) for p in off_topic_patterns):
         if not _DOMAIN_KEYWORDS.search(q_lower):
             return True
     return False

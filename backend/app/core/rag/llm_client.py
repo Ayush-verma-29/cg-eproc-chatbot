@@ -8,64 +8,75 @@ from app.core.rag.fallback import LocalOllamaFallback
 
 # Markers that indicate the start of the final answer in reasoning content
 _ANSWER_MARKERS = [
-    "**Final Answer:**", "Final Answer:", "**Answer:**", "Answer:",
-    "**Final output:**", "Final output:", "**Output:**", "Output:",
-    "**Response:**", "Response:",
+    "\n**Final Answer:**", "\n**Answer:**",
+    "**Final Answer:**", "**Answer:**",
+    "\n### Final Answer", "\n### Answer",
+    "**Final output:**", "**Output:**",
+    "**Response:**",
+    "**उत्तर:**",
 ]
 
 # Markers that indicate we're still in chain-of-thought reasoning — skip these
 _COT_SECTION_MARKERS = [
-    "Let me ", "I need to ", "I will ", "First, ", "Step 1", "Step 2", "Step 3",
+    "Let me ", "I need to ", "I will ", "First, ",
     "Let's ", "I'll ", "Now I", "To answer", "The user", "This is a",
     "Analyze", "Breakdown", "Deconstruct", "Identify the",
+    "Make sure", "Also, the instruction", "Checking", "Looking at",
 ]
 
 
 def _extract_final_answer(reasoning: str) -> str:
     """
-    Extract the actual final answer from sarvam-105b reasoning_content.
+    Extract the actual complete final answer from sarvam-105b reasoning_content.
     The model always reasons first, then gives a final answer.
-    We find the last clean answer block after known answer markers.
+    Takes the full text following answer markers and trims any trailing self-reflection.
     """
     if not reasoning:
         return ""
 
-    # Try known answer markers (last occurrence wins)
-    best = ""
+    raw_answer = ""
     for marker in _ANSWER_MARKERS:
         if marker in reasoning:
-            # Take everything after the last occurrence of this marker
             after = reasoning.split(marker)[-1].strip()
-            # Keep only the first clean paragraph (stop at double newline)
-            first_para = after.split("\n\n")[0].strip()
-            if first_para and len(first_para) > len(best):
-                best = first_para
+            # If marker was preceded by prompt reflection, pick the longest genuine answer block
+            if len(after) > len(raw_answer):
+                raw_answer = after
 
-    if best and len(best) > 10:
-        return best
+    if not raw_answer:
+        # Fallback: take non-CoT paragraphs
+        paragraphs = [p.strip() for p in reasoning.split("\n\n") if p.strip()]
+        non_cot = [p for p in paragraphs if not any(p.startswith(m) for m in _COT_SECTION_MARKERS)]
+        raw_answer = "\n\n".join(non_cot) if non_cot else reasoning
 
-    # Fallback: take the last non-empty paragraph (most reasoning ends at the bottom with the answer)
-    paragraphs = [p.strip() for p in reasoning.split("\n\n") if p.strip()]
-    for para in reversed(paragraphs):
-        # Skip paragraphs that are clearly CoT reasoning
-        if not any(para.startswith(m) for m in _COT_SECTION_MARKERS):
-            if len(para) > 15:
-                return para
+    # Clean trailing internal self-reflection thoughts
+    trailing_thoughts = [
+        "looks good", "i think this", "this looks", "one thing:", "the user asked",
+        "ready to output", "let me review", "let me verify", "make sure there",
+        "also, the instruction", "now i will", "let me check", "verification:"
+    ]
+    paras = raw_answer.split("\n\n")
+    cleaned_paras = []
+    for p in paras:
+        p_clean = p.strip().lower()
+        if any(p_clean.startswith(t) or t in p_clean[:30] for t in trailing_thoughts):
+            break
+        cleaned_paras.append(p)
 
-    return reasoning  # absolute fallback
+    final_text = "\n\n".join(cleaned_paras).strip()
+    return final_text if final_text else raw_answer
 
 
 def _stream_extract_answer_from_reasoning(full_reasoning: str) -> str:
-    """
-    After full reasoning is accumulated from streaming,
-    extract the final answer section.
-    """
     return _extract_final_answer(full_reasoning)
 
 
 _SARVAM_SYSTEM_PROMPT = {
     "role": "system",
-    "content": "You are an expert e-Procurement AI assistant for Chhattisgarh. Provide direct, accurate, and structured answers in clear bullet points. Keep internal reasoning concise."
+    "content": (
+        "You are an expert e-Procurement AI assistant for Chhattisgarh. "
+        "Keep internal reasoning brief. "
+        "Always start your final user-facing response with '**Answer:**' followed by the complete step-by-step guidance in clear bullet points."
+    )
 }
 
 class SarvamLLM:
@@ -98,7 +109,7 @@ class SarvamLLM:
                 _SARVAM_SYSTEM_PROMPT,
                 {"role": "user", "content": prompt}
             ],
-            "max_tokens": 2048,
+            "max_tokens": 4096,
             "temperature": self.temperature,
         }
         headers = {
@@ -138,7 +149,7 @@ class SarvamLLM:
                 _SARVAM_SYSTEM_PROMPT,
                 {"role": "user", "content": prompt}
             ],
-            "max_tokens": 2048,
+            "max_tokens": 4096,
             "temperature": self.temperature,
             "stream": True
         }

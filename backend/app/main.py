@@ -11,6 +11,7 @@ import json
 import time
 import uuid
 import io
+import asyncio
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, StreamingResponse, FileResponse
@@ -128,10 +129,18 @@ async def root():
 
 @app.post("/api/v1/start", response_model=RoleResponse)
 async def start_session(request: RoleRequest):
-    """Start a new session with specified role (unified, vendor, or government_officer)"""
-    valid_roles = ["vendor", "government_officer", "unified"]
-    if request.role not in valid_roles:
-        request.role = "unified"  # default fallback
+    role_map = {
+        "vendor": "vendor",
+        "bidder": "vendor",
+        "supplier": "vendor",
+        "government_officer": "government_officer",
+        "govt": "government_officer",
+        "government": "government_officer",
+        "department": "government_officer",
+        "officer": "government_officer",
+        "unified": "unified",
+    }
+    request.role = role_map.get((request.role or "").strip().lower(), "unified")
     
     session_id = session_manager.create_session(request.role)
     
@@ -189,7 +198,15 @@ async def chat(request: ChatRequest):
             source_files = []
             
             while True:
-                event = await run_in_threadpool(safe_next, gen)
+                task = asyncio.create_task(run_in_threadpool(safe_next, gen))
+                event = None
+                while True:
+                    try:
+                        event = await asyncio.wait_for(asyncio.shield(task), timeout=2.5)
+                        break
+                    except asyncio.TimeoutError:
+                        # Send periodic SSE comment to keep connection alive during cloud LLM reasoning
+                        yield ": keepalive\n\n"
                 if event is None:
                     break
                 if event["type"] == "start":

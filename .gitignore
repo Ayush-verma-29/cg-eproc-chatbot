@@ -29,6 +29,8 @@ backend_out.log
 backend_err.log
 .tempmediaStorage/
 scratch/
+backend/scratch_*.py
+scratch_*.py
 .agents/
 .idea/
 .vscode/

@@ -69,31 +69,19 @@ class RAGEngine:
         print(f"   Vendor docs: {stats.get('vendor_documents', 0)} chunks")
         print(f"   Govt docs: {stats.get('govt_documents', 0)} chunks")
 
-        # Dynamically scan known sources
+        # Dynamically scan known sources from configured document directories
         self.known_sources = []
         try:
-            for store in [self.vector_store_manager.get_govt_store(), self.vector_store_manager.get_vendor_store()]:
-                coll = store._collection
-                data = coll.get(include=["metadatas"])
-                if data and "metadatas" in data:
-                    for m in data["metadatas"]:
-                        if m and "source" in m:
-                            src = m["source"]
-                            if src and src not in self.known_sources:
-                                self.known_sources.append(src)
+            for folder in [settings.VENDOR_PDF_DIR, settings.GOVT_PDF_DIR]:
+                if folder and folder.exists():
+                    for item in folder.iterdir():
+                        if item.is_file() and item.suffix.lower() in ['.pdf', '.docx', '.txt']:
+                            if item.name not in self.known_sources:
+                                self.known_sources.append(item.name)
             print(f"   Loaded {len(self.known_sources)} unique source filenames dynamically.")
         except Exception as e:
-            print(f"Failed to dynamically load known sources: {e}")
-            try:
-                fallback_sources = []
-                for folder in [settings.VENDOR_PDF_DIR, settings.GOVT_PDF_DIR]:
-                    if folder.exists():
-                        for item in folder.iterdir():
-                            if item.is_file() and item.suffix.lower() in ['.pdf', '.docx', '.txt']:
-                                fallback_sources.append(item.name)
-                self.known_sources = list(set(fallback_sources))
-            except Exception:
-                self.known_sources = []
+            print(f"Failed to load known sources: {e}")
+            self.known_sources = []
 
         # Initialize local fallback LLM via fallback subpackage
         self.local_llm = LocalOllamaFallback()
@@ -203,9 +191,58 @@ class RAGEngine:
             "rule_citations": ["Rule 4.3.2"]
         }
 
+    def _needs_contextualization(self, question: str) -> bool:
+        if not question or not question.strip():
+            return False
+        q = question.lower().strip()
+        words = q.split()
+        if len(words) <= 2:
+            return True
+        pronouns = [
+            r"\bit\b", r"\bthis\b", r"\bthat\b", r"\bthese\b", r"\bthose\b", r"\bthey\b", r"\bthem\b",
+            r"\bits\b", r"\btheir\b", r"\bsame\b", r"\babove\b", r"\bmentioned\b", r"\bprevious\b",
+            r"\bagain\b", r"\balso\b", r"\btoo\b", r"\busme\b", r"\biska\b", r"\biski\b", r"\biske\b",
+            r"\bunka\b", r"\bunki\b", r"\bunke\b", r"\buski\b", r"\bwoh\b", r"\byeh\b", r"\biss\b",
+            r"\buss\b", r"\baur\b", r"\bdobara\b", r"\bphir\b", r"\bpehle\b", r"\baur batao\b"
+        ]
+        if any(re.search(p, q) for p in pronouns):
+            return True
+        return False
+
     def _contextualize_query(self, question: str, conversation_history: list) -> str:
-        if not conversation_history:
+        if not conversation_history or not self._needs_contextualization(question):
             return question
+
+        # Fast deterministic pronoun resolution from previous turn
+        last_turn = conversation_history[-1]
+        prev_q = (last_turn.get("question") or "").lower()
+        prev_entity = None
+
+        if any(k in prev_q for k in ["emd", "earnest money", "deposit"]):
+            prev_entity = "EMD"
+        elif any(k in prev_q for k in ["pbg", "performance security", "bank guarantee"]):
+            prev_entity = "Performance Security PBG"
+        elif any(k in prev_q for k in ["corrigendum", "amendment"]):
+            prev_entity = "corrigendum"
+        elif any(k in prev_q for k in ["dsc", "digital signature"]):
+            prev_entity = "DSC"
+        elif any(k in prev_q for k in ["vendor registration", "contractor registration"]):
+            prev_entity = "vendor registration"
+        elif any(k in prev_q for k in ["bid submit", "submit bid", "bid submission", "tender submit"]):
+            prev_entity = "bid submission"
+
+        if prev_entity:
+            pronoun_pattern = re.compile(r'\b(it|this|that|these|those|iska|iski|iske|usme|uss|iss|yeh|woh)\b', re.IGNORECASE)
+            rewritten = pronoun_pattern.sub(prev_entity, question).strip()
+            if rewritten.lower() != question.lower():
+                print(f"🔄 [Fast Contextualize] Rewrote '{question}' -> '{rewritten}' using entity '{prev_entity}'", flush=True)
+                return rewritten
+            else:
+                rewritten = f"{question} regarding {prev_entity}"
+                print(f"🔄 [Fast Contextualize] Appended entity '{question}' -> '{rewritten}'", flush=True)
+                return rewritten
+
+        # Fallback to LLM rewrite if no direct entity matched
         h_lines = []
         for turn in conversation_history[-3:]:
             q = turn.get("question", "")
@@ -240,8 +277,8 @@ class RAGEngine:
                 "detected_language": detected_lang
             }
 
-        # --- Override as LLM Reference (not bypass) ---
-        override_details = get_override_details(question, role)
+        # --- Override bypass (disabled per user instruction) ---
+        override_details = None
         if override_details:
             override_text, ovr_srcs, ovr_sp, ovr_rc = override_details
             final_answer = self._clean_no_rule_noise(override_text.strip())
@@ -334,7 +371,9 @@ class RAGEngine:
         print(f"🌐 LANG   : {detected_lang}  |  ROLE: {role}  |  SESSION: {session_id or 'none'}", flush=True)
 
         config = admin_config_service.get_config()
-        min_score = config.get("engine_params", {}).get("min_relevance_score", 0.10)
+        min_score = config.get("engine_params", {}).get("min_relevance_score", 0.20)
+        if min_score > 1.0:
+            min_score = 0.20
 
         # Check if current question is a follow-up answer to our buying intent question
         is_follow_up_reply = False
@@ -436,11 +475,11 @@ class RAGEngine:
             yield {"type": "done"}
             return
 
-        # --- Stage 3: Curated Override Check & Vector Store Retrieval ---
+        # --- Stage 3: Vector Store Retrieval (Overrides disabled per user requirement) ---
         t_stage3_start = time.time()
 
-        # Check JSON overrides FIRST (highest precision curated QA knowledge base)
-        override_details = get_override_details(question, role)
+        # Overrides disabled: All queries are answered dynamically by Sarvam LLM grounded in retrieved reference documents
+        override_details = None
         if override_details:
             override_text, ovr_srcs, ovr_sp, ovr_rc = override_details
             matched_entry = get_last_matched_override()
@@ -518,8 +557,13 @@ class RAGEngine:
                 source_pages[src] = sorted(list(set(source_pages[src] + pgs)))
 
         if not srcs:
-            srcs = ["store purchase rule cg hindi.pdf"]
-            source_pages = {"store purchase rule cg hindi.pdf": [4]}
+            pref_src = self.infer_preferred_source(search_query) or self.infer_preferred_source(question)
+            if pref_src:
+                srcs = [pref_src]
+                source_pages = {pref_src: [1]}
+            else:
+                srcs = ["CHiPS_Bid_Submission_Manual_English.pdf"] if role == "vendor" else ["store purchase rule cg hindi.pdf"]
+                source_pages = {srcs[0]: [1]}
 
         source_refs = self.build_source_refs(srcs, source_pages)
 
@@ -556,6 +600,7 @@ class RAGEngine:
 - For **page references**, place them at the end of the point like [Page 20]. Do not print page dividers.
 - Use simple, active-voice sentences. Break complex policies into multiple separate simple bullet points.
 - FOCUS STRICTLY on answering the requested registration steps. DO NOT append unrelated tender threshold rules, Single/Limited tender limits, or GeM portal purchase rules unless explicitly requested.
+- When explaining procurement or financial policies, explicitly cite the governing Rule number (such as Rule 170 GFR, Rule 171 GFR, Rule 149 GFR, or CG Store Purchase Rules) whenever applicable. Specifically for EMD exemption for MSEs and Startups, cite Rule 170 GFR.
 """
 
         history_block = ""
@@ -573,7 +618,7 @@ class RAGEngine:
 
         glossary_context = (
             "Standard Procurement Acronyms & Grounding:\n"
-            "- EMD: Earnest Money Deposit (अमानत राशि / बयाना राशि) — bid security submitted by bidders, typically 2% to 5% of estimated tender value under Rule 170 GFR. MSEs/Startups are exempt.\n"
+            "- EMD: Earnest Money Deposit (अमानत राशि / बयाना राशि) — bid security submitted by bidders, typically 2% to 5% of estimated tender value. Under Rule 170 GFR (Rule 170 of General Financial Rules), Micro and Small Enterprises (MSEs) and DPIIT-recognized Startups are strictly exempt from paying EMD.\n"
             "- PBG / SD: Performance Bank Guarantee / Security Deposit (typically 3% to 5% of contract value under Rule 171 GFR).\n"
             "- DSC: Digital Signature Certificate (Class 3 DSC with USB token required for portal bidding).\n"
             "- GFR: General Financial Rules (GFR 2017).\n"
@@ -614,13 +659,14 @@ class RAGEngine:
                 for marker in ANSWER_START_MARKERS:
                     if marker.lower() in buffer_lower:
                         idx = buffer_lower.find(marker.lower())
-                        if not marker.startswith("|"):
+                        if not marker.startswith("|") and marker not in ["1. ", "- ", "*"]:
                             idx += len(marker)
+                            after_marker = prefix_buffer[idx:]
+                            after_marker = re.sub(r'^(?:\*\*|\*|:|[ \t])+', '', after_marker)
+                        else:
+                            after_marker = prefix_buffer[idx:]
                         answer_started = True
-                        yield {"type": "token", "text": " "}
-                        after_marker = prefix_buffer[idx:]
-                        after_marker = re.sub(r'^(?:\*\*|\*|:|[ \t])+', '', after_marker)
-                        if after_marker.strip():
+                        if after_marker:
                             yield {"type": "token", "text": after_marker}
                         break
                 if not answer_started and len(prefix_buffer) > 150:

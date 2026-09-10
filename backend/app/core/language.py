@@ -14,7 +14,7 @@ except ImportError:
 
 HINDI_RANGE = re.compile(r'[\u0900-\u097F]')
 STRONG_HINGLISH_WORDS = re.compile(
-    r'\b(?:kya|hain|ke|liye|hona|chahiye|fayde|fayda|milega|milte|kab|kaise|nhi|nahi|sakte|mujhe|kharidna|kharidne|kharid|batao|batayein|dekho|kare|karna|karo|gaya|gaye|rha|raha|rhi|rahi|apna|apne|mera|meri|hum|humein)\b',
+    r'\b(?:kya|hain|ke|liye|hona|chahiye|fayde|fayda|milega|milte|kab|kaise|kese|kse|nhi|nahi|sakte|mujhe|kharidna|kharidne|kharid|batao|btao|batayein|dekho|kare|kre|karna|karo|karte|karta|karein|gaya|gaye|rha|raha|rhi|rahi|apna|apne|mera|meri|hum|humein|kitna|kitne|kitni|lagta|lagti|lagte|hone|hota|hoti|hote|main|mein|pe|par|wala|wali|wale)\b',
     re.IGNORECASE
 )
 WEAK_HINGLISH_WORDS = re.compile(
@@ -120,86 +120,75 @@ class LanguageService:
             return text
             
         translated_text = None
-        
-        # Check if the query is written in Latin script (ASCII) but detected as Hinglish.
-        # Google Translate's auto-detect will horribly fail on this, so we bypass it directly to local LLM.
-        is_latin_hinglish = not HINDI_RANGE.search(text) and LanguageService.is_hindi(text)
-        
-        if not is_latin_hinglish and not getattr(LanguageService, "_offline_mode", False):
-            # Tier 1: Fast Google Translate with 2-second timeout
-            try:
-                import requests
-                # Use GoogleTranslator via deep_translator with fast timeout
-                translator = GoogleTranslator(source='auto', target='en')
-                # Inject short timeout into requests session if possible or perform direct call
-                translation = translator.translate(text)
-                if translation:
-                    translated_text = translation
-            except Exception as e:
-                err_str = str(e)
-                print(f"   [Tier 1 Google Translate failed/timed out: {err_str[:100]} - Activating Tier 2 Sarvam API / Tier 3 Local]")
-                LanguageService._offline_mode = True
 
-        # Tier 2: Sarvam API Cloud Model (Handles Hindi & Hinglish queries in ~0.3s)
+        # Pre-normalize colloquial Hinglish slang before neural translation
+        norm_text = text
+        norm_text = re.sub(r'\b(?:kese|kse)\b', 'kaise', norm_text, flags=re.IGNORECASE)
+        norm_text = re.sub(r'\bbidd?\b', 'bid', norm_text, flags=re.IGNORECASE)
+        norm_text = re.sub(r'\bsubmitt?\b', 'submit', norm_text, flags=re.IGNORECASE)
+
+        # Tier 1: Sarvam Official Neural Translation API (mayura:v1)
+        # Dedicated model for Indian languages: instant (~0.4s), accurate, no CoT reasoning leakage
+        try:
+            from app.core.config import settings
+            if settings.SARVAM_API_KEY:
+                import requests
+                sarvam_trans_url = "https://api.sarvam.ai/translate"
+                headers = {
+                    "api-subscription-key": settings.SARVAM_API_KEY,
+                    "Content-Type": "application/json"
+                }
+                payload = {
+                    "input": norm_text,
+                    "source_language_code": "hi-IN",
+                    "target_language_code": "en-IN",
+                    "speaker_gender": "Male",
+                    "mode": "formal",
+                    "model": "mayura:v1",
+                    "enable_preprocessing": True
+                }
+                resp = requests.post(sarvam_trans_url, headers=headers, json=payload, timeout=6.0)
+                if resp.status_code == 200:
+                    cand = (resp.json().get("translated_text") or "").strip()
+                    if cand and len(cand) > 2 and cand.lower() != text.strip().lower():
+                        # Domain Term Preservation Post-Processing
+                        text_lower = text.lower()
+                        # Preserve "corrigendum" if user specifically typed corrigendum
+                        if "corrigendum" in text_lower:
+                            cand = re.sub(r'\b(?:user\s+)?corrections?\s+cases?\b', 'corrigendum', cand, flags=re.IGNORECASE)
+                            cand = re.sub(r'\buser\s+corrections?\b', 'user corrigendum', cand, flags=re.IGNORECASE)
+                            cand = re.sub(r'\bcorrections?\b', 'corrigendum', cand, flags=re.IGNORECASE)
+                        # Preserve "EMD" (sometimes mis-transcribed as MMD)
+                        if "emd" in text_lower:
+                            cand = re.sub(r'\bMMD\b', 'EMD', cand, flags=re.IGNORECASE)
+                        # Preserve "DSC"
+                        if "dsc" in text_lower:
+                            cand = re.sub(r'\bDSC\b', 'DSC', cand, flags=re.IGNORECASE)
+                        translated_text = cand
+                        print(f"   [Tier 1 Sarvam Neural Translation] '{text[:50]}' -> '{translated_text}'")
+        except Exception as st_err:
+            print(f"   [Tier 1 Sarvam Translation Notice: {st_err} - falling back to Tier 2/3]")
+
+        # Tier 2: Fast Google Translate (fallback if Sarvam translation unavailable)
         if translated_text is None or translated_text == text:
             try:
-                from app.core.config import settings
-                if settings.SARVAM_API_KEY and settings.SARVAM_API_URL:
-                    print("   [Tier 2: Translating via Sarvam API Cloud LLM...]")
-                    import requests
-                    # Note: sarvam-105b is a reasoning model — content is always null,
-                    # answer is in reasoning_content. Use max_tokens=1024 so it can finish thinking.
-                    payload = {
-                        "model": settings.SARVAM_MODEL,
-                        "messages": [
-                            {"role": "system", "content": "You translate Hindi/Hinglish to English. Reply with ONLY the English translation — no reasoning, no explanation, no quotes."},
-                            {"role": "user", "content": text}
-                        ],
-                        "max_tokens": 1024,
-                        "temperature": 0.0,
-                    }
-                    headers = {
-                        "Authorization": f"Bearer {settings.SARVAM_API_KEY}",
-                        "Content-Type": "application/json"
-                    }
-                    resp = requests.post(settings.SARVAM_API_URL, headers=headers, json=payload, timeout=(getattr(settings, "SARVAM_CONNECT_TIMEOUT", 10.0), getattr(settings, "SARVAM_READ_TIMEOUT", 60.0)))
-                    if resp.status_code == 200:
-                        data = resp.json()
-                        msg = data["choices"][0]["message"]
-                        # sarvam-105b: content is always null, use reasoning_content
-                        content_val = (msg.get("content") or "").strip()
-                        reasoning_val = (msg.get("reasoning_content") or "").strip()
-
-                        if content_val and len(content_val) > 2:
-                            res = content_val
-                        elif reasoning_val:
-                            # The last paragraph of the reasoning is the final answer
-                            res = ""
-                            for marker in ["English Translation:", "Final Translation:", "Final translation:",
-                                           "Translation:", "The translation is:", "English:", "Answer:"]:
-                                if marker in reasoning_val:
-                                    candidate = reasoning_val.split(marker)[-1].strip().splitlines()[0].strip().strip('"').strip("'")
-                                    if candidate and len(candidate) > 2:
-                                        res = candidate
-                                        break
-                            if not res:
-                                # Take last non-CoT paragraph
-                                cot_markers = ["Synthesize", "Deconstruct", "Analyze", "Breakdown",
-                                               "Identify", "Step ", "The user", "Input:", "Output:",
-                                               "Query:", "Rules:", "Task:", "Let me", "I need to"]
-                                for line in reversed([l.strip() for l in reasoning_val.splitlines() if l.strip()]):
-                                    if not line.startswith(("-", "*", "#", "1.", "2.", "3.")) and \
-                                       not any(m in line for m in cot_markers):
-                                        res = line.replace('"', '').strip()
-                                        break
-                        else:
-                            res = ""
-
-                        if res and res != text and len(res) > 2:
-                            translated_text = res
-
-            except Exception as sarvam_ex:
-                print(f"   [Tier 2 Sarvam API translation skipped/failed: {sarvam_ex}]")
+                translator = GoogleTranslator(source='auto', target='en')
+                translation = translator.translate(norm_text)
+                if translation and translation.strip() and translation.strip().lower() != text.strip().lower():
+                    trans_lower = translation.strip().lower()
+                    error_signatures = [
+                        "that’s an error", "that's an error", "error 500", "server error",
+                        "please try again later", "403 forbidden", "404 not found",
+                        "503 service", "502 bad gateway", "<html", "<!doctype",
+                        "that’s all we know", "that's all we know"
+                    ]
+                    if any(sig in trans_lower for sig in error_signatures):
+                        print(f"   [Tier 2 Google Translate returned error page: {translation[:80]} - discarding, falling back to Tier 3]")
+                    else:
+                        translated_text = translation.strip()
+            except Exception as e:
+                err_str = str(e)
+                print(f"   [Tier 2 Google Translate notice: {err_str[:100]} - falling back to Tier 3]")
 
 
         # Tier 3: Local Ollama Fallback (if Tier 1 and Tier 2 failed or for Latin Hinglish)

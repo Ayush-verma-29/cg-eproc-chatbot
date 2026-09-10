@@ -43,7 +43,24 @@ TOPIC_KEYWORDS = {
         "sign up", "sign-up", "enrolment", "enrollment", "vendor portal", "seller registration"
     ],
     "dsc": ["dsc", "digital signature", "class ii", "class iii", "certificate"],
-    "bid_submission": ["bid submission", "submission", "submit bid", "submiss", "submissiom", "submitt", "quotation", "tender submission", "bid preparation", "price bid"],
+    "bid_submission": [
+        "bid submission", "submission", "submit bid", "submiss", "submissiom", "submitt",
+        "quotation", "tender submission", "bid preparation", "price bid",
+        "submit tender", "tender submit", "how to submit tender", "tender jama",
+        "निविदा जमा", "बोली जमा", "bid jama"
+    ],
+    "corrigendum": [
+        "corrigendum", "corrigendum issue", "publish corrigendum", "tender amendment",
+        "addendum", "date extension", "corrigendum instructions", "शुद्धिपत्र", "संशोधन"
+    ],
+    "emd_refund": [
+        "emd refund", "refund process", "refund of emd", "online refund",
+        "challan refund", "refund notice", "unsuccessful bidder refund", "वापस", "रिफंड"
+    ],
+    "pbg": [
+        "performance security", "pbg", "performance bank guarantee",
+        "bank guarantee", "security deposit", "rule 171"
+    ],
     "short_tender": ["short tender", "short term tender", "notice period", "limited tender"],
     "service_procurement": ["service procurement", "consulting services", "outsourcing", "service", "procurement of services"],
     "msme": ["msme", "mse", "micro and small", "price preference", "l1+15", "l-1"],

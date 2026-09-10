@@ -65,7 +65,12 @@
         "register",
         "how to",
         "signup",
-        "new vendor"
+        "new vendor",
+        "approved",
+        "approval",
+        "time",
+        "lagta",
+        "kitna time"
       ]
     },
     "match_exact": [
@@ -73,7 +78,7 @@
       "vendor registration",
       "contractor registration process"
     ],
-    "answer": "### Vendor Registration Process / विक्रेता पंजीकरण (eproc.cgstate.gov.in)\n\n#### Overview & Guidelines / ई-प्रोक्योरमेंट पोर्टल\n- **Portal Link:** [eproc.cgstate.gov.in](https://eproc.cgstate.gov.in)\n- **Advance Enrolment:** Complete enrolment at least **4 days** before bid submission to avoid last-minute delays.\n- **Bank Account Accuracy:** Ensure accurate bank account details during registration for EMD/Bid Security refund processing.\n\n#### Fees & Validity\n- **One-time Online Enrolment Fee:** ₹500/-\n- **Annual Renewal Fee:** ₹100/- for each subsequent year.\n\n#### Required Documents & Prerequisites\n- Valid **PAN Card**\n- **CRN Certificate** (scanned copy for Vendor Class A, B, C, or D)\n- **Class 3 Digital Signature Certificate (DSC)** with USB Token\n- GSTIN, Bank Solvency, and official email/mobile contact details\n\n#### Step-by-Step Registration Steps\n1. Visit **eproc.cgstate.gov.in** and click on **New User / Register**.\n2. If registered with PWD, enter registered PAN to auto-populate previously registered data.\n3. Enter all required business coordinates, GST, and bank details, then click **Save Next**.\n4. Upload scanned **CRN Certificate** and required attachments.\n5. Select and link your **Class 3 Digital Signature Certificate (DSC)**.\n6. Accept the terms and conditions by checking the tick boxes and click **Accept**.\n7. Your official **Vendor Registration Number (VRN)** will be generated and displayed in red.\n\n#### System Integrator & Helpdesk Contact\n- **M/s Mjunction Services Limited**, Raipur 492 001\n- **Toll-Free Support:** 1800 419 9140 | **Email:** helpdesk.cgeproc@mjunction.in",
+    "answer": "### Vendor Registration Process / विक्रेता पंजीकरण (eproc.cgstate.gov.in)\n\n#### Overview & Guidelines / ई-प्रोक्योरमेंट पोर्टल\n- **Portal Link:** [eproc.cgstate.gov.in](https://eproc.cgstate.gov.in)\n- **Approval Timeline:** Verification and approval of vendor registration is typically processed within **2 to 4 working days** by the competent authority.\n- **Advance Enrolment:** Complete enrolment at least **4 days** before bid submission to avoid last-minute delays.\n- **Bank Account Accuracy:** Ensure accurate bank account details during registration for EMD/Bid Security refund processing.\n\n#### Fees & Validity\n- **One-time Online Enrolment Fee:** ₹500/-\n- **Annual Renewal Fee:** ₹100/- for each subsequent year.\n\n#### Required Documents & Prerequisites\n- Valid **PAN Card**\n- **CRN Certificate** (scanned copy for Vendor Class A, B, C, or D)\n- **Class 3 Digital Signature Certificate (DSC)** with USB Token\n- GSTIN, Bank Solvency, and official email/mobile contact details\n\n#### Step-by-Step Registration Steps\n1. Visit **eproc.cgstate.gov.in** and click on **New User / Register**.\n2. If registered with PWD, enter registered PAN to auto-populate previously registered data.\n3. Enter all required business coordinates, GST, and bank details, then click **Save Next**.\n4. Upload scanned **CRN Certificate** and required attachments.\n5. Select and link your **Class 3 Digital Signature Certificate (DSC)**.\n6. Accept the terms and conditions by checking the tick boxes and click **Accept**.\n7. Your official **Vendor Registration Number (VRN)** will be generated and displayed in red.\n\n#### System Integrator & Helpdesk Contact\n- **M/s Mjunction Services Limited**, Raipur 492 001\n- **Toll-Free Support:** 1800 419 9140 | **Email:** helpdesk.cgeproc@mjunction.in",
     "sources": [
       "CHiPS_Vendor_Registration_Manual_English.pdf",
       "Guidelines_To_Bidders_EPS_v1.6.pdf"
@@ -100,17 +105,31 @@
       "any_of": [
         "bid",
         "tender",
-        "submission"
+        "submission",
+        "bidding"
       ],
       "require_any": [
         "process",
         "how to submit",
         "two-bid",
         "two bid",
-        "cover"
+        "cover",
+        "submit",
+        "submission",
+        "kese",
+        "kaise",
+        "procedure",
+        "steps"
       ]
     },
-    "match_exact": [],
+    "match_exact": [
+      "bid submit kese karte hai",
+      "bid submit kaise karte hai",
+      "bid submit kaise kare",
+      "how to submit bid",
+      "bid submission process",
+      "online bid submission"
+    ],
     "answer": "### Online Bid Submission Process / ऑनलाइन निविदा जमा करने की प्रक्रिया (Two-Bid System)\n\nUnder Chhattisgarh e-Procurement Portal guidelines, online bid submission under the two-bid system (Technical Cover-1 & Financial BOQ Cover-2) follows these steps:\n\n1. **Class 3 DSC Registration:** Ensure your valid Class 3 Digital Signature Certificate (DSC) USB Token is connected and PKI drivers are installed.\n2. **Search Active Tenders:** Log in to [eproc.cgstate.gov.in](https://eproc.cgstate.gov.in), search active tender by Tender ID/Department, and click **Enroll/Participate**.\n3. **Pay Tender Fee & EMD:** Pay online tender fee and EMD (or upload MSME / Startup Exemption Certificate / e-Bank Guarantee).\n4. **Upload Technical Bid (Cover-1):** Upload scanned copies of required technical documents (PAN, GSTIN, Solvency, CRN) in PDF format.\n5. **Upload Price Bid (Cover-2):** Fill the online Financial Schedule / BOQ price quotes.\n6. **Sign & Submit:** Encrypt and digitally sign all bid documents using your Class 3 DSC, click **Final Submit**, and download the official **Acknowledgement Receipt**.",
     "sources": [
       "CHiPS_Bid_Submission_Manual_English.pdf",

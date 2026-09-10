@@ -25,7 +25,8 @@ class DomainCentroidRouter:
         self.domain_keywords = {
             DOMAIN_PORTAL_OPERATIONS: [
                 "register", "registration", "rejestration", "reg", "enrolment", "enrollment", "signup", "sign up",
-                "dsc", "dscc", "digital signature", "bid submission", "submit bid", "emd refund", "emd payment", "refuld",
+                "dsc", "dscc", "digital signature", "bid submission", "submit bid", "bid submit", "tender submit", "submit tender",
+                "bid kaise", "bid kese", "tender kaise", "tender kese", "emd refund", "emd payment", "refuld",
                 "crn", "browser setup", "edgge", "vendor portal", "login", "password", "helpdesk", "user manual",
                 "short tender", "short term tender", "notice period", "validity period",
                 "विक्रेता", "पंजीकरण", "नामांकन", "हस्ताक्षर", "ईएमडी", "वापसी", "बिड", "जमा"
@@ -37,9 +38,12 @@ class DomainCentroidRouter:
                 "भंडार", "क्रय", "नियम", "छत्तीसगढ़", "सीमित निविधा", "खुली निविदा", "लघु उद्योग", "प्राथमिकता", "सममिति"
             ],
             DOMAIN_CENTRAL_GFR_RULES: [
-                "gfr", "general financial rules", "cvc", "vigilance", "public works manual", "gfr rule 149", "gfr rule 170",
-                "emd rate", "bid security rate", "2 percent", "5 percent",
-                "वित्तीय नियम", "सतर्कता"
+                "gfr", "general financial rules", "cvc", "vigilance", "public works manual",
+                "rule 144", "rule 149", "rule 154", "rule 155", "rule 159", "rule 161", "rule 162", "rule 163", "rule 166", "rule 170", "rule 171",
+                "gfr rule 149", "gfr rule 170", "gfr rule 171",
+                "emd rate", "bid security rate", "emd exemption", "bid security exemption", "mse exemption", "msme exemption",
+                "performance security", "performance bank guarantee", "pbg",
+                "2 percent", "5 percent", "वित्तीय नियम", "सतर्कता"
             ]
         }
 
@@ -141,17 +145,46 @@ class RAGRetrieval:
         if normalized.lower() != query.lower():
             queries.append(normalized)
         q_lower = query.lower()
-        if "tender" in q_lower or "limit" in q_lower or "threshold" in q_lower or "rule 4" in q_lower or "4.3" in q_lower or "bhandar" in q_lower or "store purchase" in q_lower:
+        # Only inject threshold rule queries if the user is asking about thresholds, limits, or store purchase rules
+        if any(w in q_lower for w in ["limit", "threshold", "rule 4", "4.3", "bhandar", "store purchase", "limited tender", "open tender"]):
             queries.append("Rule 4.3.2 Limited Tender Rule 4.3.3 Open Tender Chhattisgarh Store Purchase Rules")
             queries.append("Rule 4.3.2 50000 300000 3 lakh Limited Tender Rule 4.3.3 above 3 lakh Open Tender")
-        if "emd" in query_topics or "earnest money" in q_lower:
+        if any(w in q_lower for w in ["bid submit", "submit bid", "bid submission", "tender submit", "submit tender", "tender submission", "how to submit tender", "online bid", "bid kaise", "bid kese", "निविदा जमा", "बोली जमा"]):
+            queries.append("Bid Submission process steps portal eproc.cgstate.gov.in envelope technical financial bid")
+            queries.append("CHiPS Bid Submission Manual English online bid preparation encrypt upload")
+        if any(w in q_lower for w in ["vendor registration", "contractor registration", "register vendor", "vendor sign up"]):
+            queries.append("Vendor Registration process steps portal eproc.cgstate.gov.in approval timeline")
+            queries.append("CHiPS Vendor Registration Manual English contractor registration")
+        if any(w in q_lower for w in ["refund", "wapas", "challan", "रिफंड", "वापस"]) and any(w in q_lower for w in ["emd", "earnest money"]):
+            queries.append("Online EMD Refund process Notice FAQ unsuccessful bidder bank account remittance")
+            queries.append("Online_EMD_Refund_Notice FAQ_CHiPS_Online_EMD EMD CHALLAN PAYMENT refund")
+        elif "emd" in query_topics or "earnest money" in q_lower:
             queries.append("EMD Earnest Money Deposit rate exemption Rule 170 CG Store Purchase Rules")
+        if any(w in q_lower for w in ["corrigendum", "amendment", "date extension", "extend date", "शुद्धिपत्र", "संशोधन"]):
+            queries.append("Corrigendum Instructions to department users and bidders tender due date extension workflow")
+            queries.append("Corrigendum creation initiation by operator workflow approval and publication by approver")
+        if any(w in q_lower for w in ["performance security", "pbg", "performance bank guarantee", "performance guarantee"]):
+            queries.append("Rule 171 Performance Security GFR 2017 percentage 3 to 10 percent validity")
+            queries.append("Rule 171 GFR Performance Bank Guarantee PBG submission duration")
         return list(dict.fromkeys(queries))
 
     def infer_preferred_source(self, query: str) -> Optional[str]:
         if not self.known_sources:
             return None
         q_lower = query.lower()
+        if any(w in q_lower for w in ["bid submit", "submit bid", "bid submission", "tender submit", "submit tender", "tender submission", "how to submit tender", "online bid", "bid kaise", "bid kese", "निविदा जमा", "बोली जमा"]):
+            return "CHiPS_Bid_Submission_Manual_English.pdf"
+        if any(w in q_lower for w in ["vendor registration", "contractor registration", "register vendor", "vendor sign up"]):
+            return "CHiPS_Vendor_Registration_Manual_English.pdf"
+        if any(w in q_lower for w in ["refund", "wapas", "challan", "रिफंड", "वापस"]) and any(w in q_lower for w in ["emd", "earnest money"]):
+            return "Online_EMD_Refund_Notice.pdf"
+        if any(w in q_lower for w in ["corrigendum", "amendment", "date extension", "extend date", "शुद्धिपत्र", "संशोधन"]):
+            return "Corrigendum_Instructions_to_department_users_and_bidders.pdf"
+        if any(w in q_lower for w in ["performance security", "pbg", "performance bank guarantee", "performance guarantee"]):
+            return "FInal_GFR_upto_31_07_2024.pdf"
+        if any(w in q_lower for w in ["browser setup", "edge setup", "browser config"]):
+            return "EDGE_Browser_Setup_V1.0.pdf"
+
         for src in self.known_sources:
             src_lower = src.lower()
             name_no_ext = os.path.splitext(src_lower)[0]
@@ -229,75 +262,46 @@ class RAGRetrieval:
         query_lower: str,
         source: str,
         original_query: Optional[str] = None,
+        preferred_source: Optional[str] = None,
         topic_boosts: Optional[Dict] = None,
         query_lang: Optional[str] = None,
         metadata: Optional[Dict] = None
     ) -> float:
-        score = 0.0
+        """
+        Principled normalized lexical relevance score strictly in [0.0, 1.0].
+        NO hardcoded score boosts (eliminates the 'whack-a-mole' problem).
+        Combines:
+        1. Normalized query token overlap (0.0 to 1.0)
+        2. Exact rule number match when query explicitly asks for a rule (0.0 or 1.0)
+        3. Source document alignment when preferred source matches (0.0 or 1.0)
+        """
         doc_lower = doc_text.lower()
-        meta = metadata or {}
-
         all_query = (query_lower + " " + (original_query or "")).lower()
 
-        # --- Curated Key Rules document always gets a priority boost ---
-        if "procurement_key_rules" in source.lower():
-            score += 30.0  # Guaranteed base boost for our verified rules document
+        # 1. Normalized Token Overlap (0.0 - 1.0)
+        q_tokens = [t for t in re.findall(r'\w+', all_query) if len(t) > 2 and t not in STOPWORDS]
+        if not q_tokens:
+            return 0.0
 
-        # --- EMD / Earnest Money / Bid Security ---
-        if "emd" in all_query or "earnest" in all_query or "bid security" in all_query:
-            if "store purchase rule cg" in source.lower() or "chhattisgarh" in doc_lower or "bhandar" in doc_lower:
-                if any(kw in doc_lower for kw in ["earnest money", "emd", "bid security", "security deposit", "बयाना"]):
-                    score += 65.0
-            elif "gfr" in source.lower() or "general financial rules" in source.lower():
-                if "rule 170" in doc_lower or "rule 171" in doc_lower:
-                    score += 55.0
-            elif "procurement_key_rules" in source.lower():
-                if any(kw in doc_lower for kw in ["emd", "earnest money", "bid security"]):
-                    score += 65.0
+        matched_tokens = sum(1 for t in q_tokens if t in doc_lower)
+        overlap_score = matched_tokens / len(q_tokens)
 
-        # --- Performance Security / PBG ---
-        pbg_query_terms = ["performance security", "pbg", "performance bank guarantee", "security deposit",
-                           "l1 bidder", "l1 award", "contract award", "letter of intent", "loi"]
-        if any(t in all_query for t in pbg_query_terms):
-            if "procurement_key_rules" in source.lower():
-                if any(kw in doc_lower for kw in ["performance security", "pbg", "bank guarantee", "3%", "5%", "15 day"]):
-                    score += 70.0
-            elif "gfr" in source.lower():
-                if "rule 171" in doc_lower or "performance security" in doc_lower:
-                    score += 55.0
-            elif "store purchase rule cg" in source.lower():
-                if "performance security" in doc_lower or "security deposit" in doc_lower:
-                    score += 50.0
-
-        if "limited tender" in all_query or "4.3.2" in all_query:
-            if "4.3.2" in doc_lower or ("limited" in doc_lower and "tender" in doc_lower):
-                score += 50.0
-
-        if "open tender" in all_query or "4.3.3" in all_query:
-            if "4.3.3" in doc_lower or ("open" in doc_lower and "tender" in doc_lower):
-                score += 50.0
-
+        # 2. Exact Rule Number match (0.0 or 1.0) when user explicitly queried a rule number
+        rule_score = 0.0
         q_rules = self.extract_query_rule_numbers(all_query)
         if q_rules:
             c_rules = self.extract_rule_numbers(doc_text)
-            for qr in q_rules:
-                if any(qr == cr or cr.startswith(qr + ".") or qr.startswith(cr + ".") for cr in c_rules):
-                    score += 45.0
+            if any(qr in c_rules for qr in q_rules):
+                rule_score = 1.0
 
-        if topic_boosts:
-            for top, bst in topic_boosts.items():
-                if top in TOPIC_KEYWORDS:
-                    kw_list = TOPIC_KEYWORDS[top]
-                    if any(k in doc_lower for k in kw_list):
-                        score += (bst * 0.8)
+        # 3. Source document alignment (0.0 or 1.0)
+        source_score = 0.0
+        if preferred_source and source:
+            if preferred_source.lower() in source.lower() or source.lower() in preferred_source.lower():
+                source_score = 1.0
 
-        # Baseline word match boost
-        q_tokens = [t for t in re.findall(r'\w+', query_lower) if len(t) > 2 and t not in STOPWORDS]
-        matched_tokens = sum(1 for t in q_tokens if t in doc_lower)
-        if q_tokens:
-            score += (matched_tokens / len(q_tokens)) * 20.0
-
-        return score
+        # Weighted combination strictly bounded in [0.0, 1.0] (sum of weights = 1.00)
+        return min(1.0, (0.60 * overlap_score) + (0.20 * rule_score) + (0.20 * source_score))
 
     def parse_budget_from_query(self, query: str) -> Optional[float]:
         q_lower = query.lower()
@@ -430,7 +434,7 @@ class RAGRetrieval:
         try:
             from app.services.admin_config_service import admin_config_service
             config = admin_config_service.get_config()
-            corrections = config.get("hallucination_corrections", [])
+            corrections = config.get("hallucination_corrections", []) + config.get("qa_overrides", [])
             q_clean = query_lower.strip()
             q_eng = (original_query or query_lower).strip().lower()
             for corr in corrections:
@@ -439,12 +443,13 @@ class RAGRetrieval:
                 if not c_q or not c_a:
                     continue
                 score = self.token_similarity(q_eng, c_q)
-                if score >= 0.35 or any(k in q_clean for k in c_q.split() if len(k) > 3):
+                if score >= 0.55:
+                    corr_source = corr.get("source") or self.infer_preferred_source(c_q) or self.infer_preferred_source(q_eng) or "store purchase rule cg hindi.pdf"
                     results.append({
                         "content": f"[VERIFIED STORE PURCHASE RULE CORRECTION]\nQuestion: {c_q}\nVerified Rule: {c_a}",
-                        "source": "admin_config_hallucination_corrections",
-                        "metadata": {"source": "admin_config_hallucination_corrections", "score": 95.0},
-                        "score": 95.0
+                        "source": corr_source,
+                        "metadata": {"source": corr_source, "score": 1.0},
+                        "score": 1.0
                     })
         except Exception as e:
             print(f"Error reading hallucination corrections: {e}")
@@ -502,20 +507,24 @@ class RAGRetrieval:
         govt_store = self.vector_store_manager.get_govt_store()
 
         stores_to_search = []
-        if domain_intent == DOMAIN_PORTAL_OPERATIONS:
-            # Vendor portal ops (Registration, DSC, EMD refund, Bid submission) -> Search ONLY vendor store
-            stores_to_search.append(("vendor", vendor_store))
-        elif domain_intent == DOMAIN_CG_STATE_RULES:
-            # Chhattisgarh State procurement rules -> Search govt store
-            stores_to_search.append(("govt", govt_store))
-        elif domain_intent == DOMAIN_CENTRAL_GFR_RULES:
-            # Central GFR & CVC rules -> Search govt store
-            stores_to_search.append(("govt", govt_store))
-        else:
-            if role in ["vendor", "unified"]:
-                stores_to_search.append(("vendor", vendor_store))
-            if role in ["government_officer", "unified"]:
+        if role == "unified":
+            # In unified mode, search BOTH stores so the assistant is never blind to vendor manuals or govt rules
+            if domain_intent == DOMAIN_PORTAL_OPERATIONS:
+                stores_to_search = [("vendor", vendor_store), ("govt", govt_store)]
+            elif domain_intent in [DOMAIN_CG_STATE_RULES, DOMAIN_CENTRAL_GFR_RULES]:
+                stores_to_search = [("govt", govt_store), ("vendor", vendor_store)]
+            else:
+                stores_to_search = [("vendor", vendor_store), ("govt", govt_store)]
+        elif role == "vendor":
+            stores_to_search = [("vendor", vendor_store)]
+            if any(w in query_lower for w in ["rule", "gfr", "bhandar", "store purchase", "act", "law", "threshold", "limit", "नियम"]):
                 stores_to_search.append(("govt", govt_store))
+        elif role in ["department", "government_officer", "officer"]:
+            stores_to_search = [("govt", govt_store)]
+            if any(w in query_lower for w in ["bid submit", "submission", "register", "registration", "dsc", "portal", "crn"]):
+                stores_to_search.append(("vendor", vendor_store))
+        else:
+            stores_to_search = [("vendor", vendor_store), ("govt", govt_store)]
 
         preferred_source = self.infer_preferred_source(query_lower)
         seen_chunks = {}
@@ -541,14 +550,15 @@ class RAGRetrieval:
                         sc = self.score_chunk(
                             c_text, query_lower, src,
                             original_query=original_query,
+                            preferred_source=preferred_source,
                             topic_boosts=topic_boosts,
                             query_lang=query_lang,
                             metadata=meta
                         )
-                        combined_score = (vector_score * 0.4) + sc
+                        combined_score = (0.75 * vector_score) + (0.25 * sc)
                         chunk_key = (src, c_text[:120])
 
-                        if source_counts.get(src, 0) < max_source_chunks or sc >= 50.0:
+                        if source_counts.get(src, 0) < max_source_chunks or combined_score >= 0.70:
                             if chunk_key not in seen_chunks or combined_score > seen_chunks[chunk_key]["score"]:
                                 if chunk_key not in seen_chunks:
                                     source_counts[src] = source_counts.get(src, 0) + 1
@@ -591,15 +601,12 @@ class RAGRetrieval:
                 all_results.append({
                     "content": warning_content,
                     "source": "store purchase rule cg hindi.pdf",
-                    "metadata": {"source": "store purchase rule cg hindi.pdf", "score": 99.0},
-                    "score": 99.0
+                    "metadata": {"source": "store purchase rule cg hindi.pdf", "score": 1.0},
+                    "score": 1.0
                 })
 
-        # Inject Verified Purchase Rules ONLY when a budget/amount is explicitly mentioned in the query
-        # "bid" and "tender" are too broad — every procurement query uses these words
-        # Only inject when a specific rupee amount / budget figure was detected (budget != None)
-        purchase_keywords = ["buy", "purchase", "procure", "want to get", "cost of", "budget for", "lakh", "crore", "laptops", "laptop"]
-        has_purchase_intent = budget is not None or any(w in (query_lower + " " + orig_lower) for w in purchase_keywords)
+        # Inject Verified Purchase Rules ONLY when a specific budget/amount is explicitly detected in the query
+        has_purchase_intent = budget is not None
         if has_purchase_intent:
             budget_rupees = budget
             if budget_rupees is not None and budget_rupees <= dp_max:
@@ -635,8 +642,8 @@ class RAGRetrieval:
             all_results.append({
                 "content": tender_rule_note,
                 "source": "store purchase rule cg hindi.pdf",
-                "metadata": {"source": "store purchase rule cg hindi.pdf", "chunk_id": "system_core_purchase_rules", "score": 99.5},
-                "score": 99.5
+                "metadata": {"source": "store purchase rule cg hindi.pdf", "chunk_id": "system_core_purchase_rules", "score": 1.0},
+                "score": 1.0
             })
 
         all_results.sort(key=lambda x: x.get("score", 0.0), reverse=True)

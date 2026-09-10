@@ -15,7 +15,7 @@
 
 - EMD rate: **2% to 5% of the estimated tender value** (as specified in the tender document).
 - Minimum EMD: At least **1%** of tender value as per Rule 4.7(a) of CG Store Purchase Rules.
-- **MSME / Startup Exemption**: Micro & Small Enterprises registered with NSIC/Udyam, and Government-recognized startups, are **exempt from paying EMD**.
+- **MSME / Startup Exemption (Rule 170 GFR)**: Micro & Small Enterprises (MSEs) registered with NSIC/Udyam, and Government-recognized startups, are **exempt from paying EMD / Bid Security under Rule 170 GFR 2017**.
 - EMD must be paid online through the e-Procurement portal using NEFT/RTGS or online payment gateway.
 - EMD of unsuccessful bidders is refunded after finalization of the Tender Award process by the Tender Inviting Authority.
 - EMD of the successful L1 bidder is either converted to Performance Security or refunded after PBG submission.
